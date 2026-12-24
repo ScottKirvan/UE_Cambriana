@@ -1,3 +1,5 @@
 *.ls -text
 *.LS -text
 *.lsys -text
+*.uasset binary
+*.umap binary
