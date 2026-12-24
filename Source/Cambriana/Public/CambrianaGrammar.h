@@ -52,6 +52,10 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Surfacer")
 	ECambrianaSurface Surface = ECambrianaSurface::Tubes;
 
+	/** Closed form as assets saved before Surface hold it; PostLoad converts it to Surface. */
+	UPROPERTY()
+	bool bClosedForm_DEPRECATED = true;
+
 	UPROPERTY(EditAnywhere, Category = "Surfacer", meta = (ClampMin = "3"))
 	int32 Sides = 8;
 

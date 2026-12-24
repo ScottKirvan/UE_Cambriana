@@ -1,5 +1,6 @@
 #include "CambrianaLiveActor.h"
 
+#include "CambrianaClosedForm.h"
 #include "CambrianaGrammar.h"
 #include "CambrianaGrammarFormat.h"
 #include "CambrianaPreviewMaterials.h"
@@ -234,6 +235,17 @@ void ACambrianaLiveActor::PostActorCreated()
 {
 	Super::PostActorCreated();
 	Seed = Cambriana::GenerateSeed();
+}
+
+void ACambrianaLiveActor::PostLoad()
+{
+	Super::PostLoad();
+	if (bOverrideClosedForm_DEPRECATED)
+	{
+		bOverrideSurface = true;
+		bOverrideClosedForm_DEPRECATED = false;
+	}
+	Cambriana::ConvertClosedForm(bClosedForm_DEPRECATED, Surface);
 }
 
 void ACambrianaLiveActor::OnConstruction(const FTransform& Transform)

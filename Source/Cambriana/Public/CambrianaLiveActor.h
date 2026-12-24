@@ -76,6 +76,13 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Cambriana")
 	ECambrianaSurface Surface = ECambrianaSurface::Tubes;
 
+	/** Closed form and its override as actors saved before Surface hold them; PostLoad converts them to Surface and its override. */
+	UPROPERTY()
+	bool bOverrideClosedForm_DEPRECATED = false;
+
+	UPROPERTY()
+	bool bClosedForm_DEPRECATED = true;
+
 	UPROPERTY(EditAnywhere, Category = "Cambriana")
 	bool bOverrideSides = false;
 
@@ -125,6 +132,7 @@ public:
 	static void RebuildActorsUsing(const UCambrianaGrammar* ChangedGrammar);
 
 	virtual void PostActorCreated() override;
+	virtual void PostLoad() override;
 	virtual void OnConstruction(const FTransform& Transform) override;
 
 private:
