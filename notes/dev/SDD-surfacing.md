@@ -39,13 +39,56 @@ core and supports a variety of distance-field primitives.
 - Combination: summed density (classic blobs), smooth union, subtraction (negative blobs),
   intersection.
 - One line-segment primitive per bone; radius from the bone; strength and falloff per module.
-- Hand-placed primitives join the same field.
-- Polygonised at a resolution setting, first with Unreal's marching cubes
-  (`UE::Geometry::FMarchingCubes`, GeometryCore) in the plugin's runtime module. The core
-  evaluates the field and the skin weights; the polygoniser is a replaceable stage between the
-  field and the mesh, so further polygonisers can supply it from the plugin or the core.
-- Skin weights from field contributions, strongest N kept.
+- Hand-placed primitives join the same field. **Open**: how they are placed and stored.
+- The core evaluates the field and the skin weights; the polygoniser is a replaceable stage
+  between the field and the mesh, chosen per build (AR-04).
 - Not based on the author's earlier blob modeller.
+
+### Bone capsules `[Proposed — unconfirmed]`
+
+The first blob skin uses only one line-segment primitive per drawn bone, summed density, and
+no per-module strength or falloff.
+
+- `surface blobs` selects the blob skin. Each drawn bone with radius `r > 0` contributes
+  `(1 - d² / R²)³` for `d < R`, else 0, where `d` is the distance from the point to the bone's
+  segment and `R = blend × r`. The field is the sum over bones. A bone of radius 0 contributes
+  nothing.
+- The surface is where the field equals `T = (1 - 1 / blend²)³`, so a lone bone's skin is
+  the capsule of its own radius. Inside is field above `T`.
+- `blend`: the blob blend setting, `blobblend`, greater than 1, default 2. Larger values melt
+  neighbouring bones together further.
+- Resolution: the blob resolution setting, `blobresolution`, a whole number 8 to 1024, default
+  96: the number of voxels across the largest dimension of the bounding box of every bone's
+  reach (each bone's segment grown by `R`). Voxels are cubes. The grid is that box, padded by
+  one voxel on every side.
+- Memory and time are proportional to the voxels within reach of a bone, not to the whole
+  box, bounded by the vertex budget and cancellable.
+- Fit measures the bones' capsules (each segment grown by `r`), not the polygonised skin.
+- Skin weights: each vertex has one influence per bone contributing at its position, weighted
+  by that bone's share of the field there; the core returns them all, summing to 1. A vertex
+  where no bone contributes takes the nearest bone at weight 1.
+- Anchor bone: the bone with the largest weight at a vertex, the lowest bone index on a tie.
+  The vertex takes its data channels from the anchor bone at the point on its segment nearest
+  the vertex (along-branch and root distance interpolated along it; generation, branch random,
+  thickness and attributes from the bone), and each triangle its material ID from the anchor
+  bone of its first vertex.
+- `{ }` polygons are added as with tubes.
+- No UVs.
+
+### Polygonisers `[Proposed — unconfirmed]`
+
+| Choice | Where | Method |
+|---|---|---|
+| Surface Nets (default) | Core | Surface nets written for Cambriana: one vertex per voxel the surface crosses, placed at the mean of the field's edge crossings in that voxel, one quad per crossed voxel edge split into two triangles |
+| Marching Cubes | Plugin runtime module | `UE::Geometry::FMarchingCubes` (GeometryCore) over the core's field, on the core's grid |
+
+- Both polygonise the same field on the same grid, so switching changes only the triangulation.
+- Edge crossings are found by linear interpolation of the field at the edge's two corners.
+- Both give closed, manifold skins: every edge has two triangles. Vertices on a voxel edge are
+  shared, not duplicated.
+- For Marching Cubes the core builds everything but the skin, and the plugin hands the
+  triangles back to the core, which gives their vertices weights, channels and material IDs by
+  the same rules as Surface Nets.
 
 ## UVs
 
