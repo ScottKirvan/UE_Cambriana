@@ -416,14 +416,16 @@ Standalone asset editor, opened from the grammar asset.
 ## Live actor
 
 - Dynamic-mesh actor. Rebuilds through the core on property change.
-- A grammar asset holds size (mode and value) and surfacer settings (closed form,
+- A grammar asset holds size (mode and value) and surfacer settings (surface,
   sides, min thickness). A live actor that references the asset builds with the asset's
   settings, and the actor's own override toggles still win over them, as they win over a
   grammar file's settings.
 - `[Proposed — unconfirmed]` Blob skins: the closed form checkbox becomes a **Surface**
   dropdown (Tubes, Blocks, Blobs) on the grammar asset and the live actor, with its override
   in closed form's place; an asset or actor saved with closed form loads as Tubes or Blocks
-  (a deprecated property converted in `PostLoad`, as engine classes do). The asset and the
+  (`bClosedForm` and `bOverrideClosedForm` kept as deprecated properties at their old defaults and
+  converted in `PostLoad` only when they load a non-default value, as `UStaticMeshComponent::PostLoad`
+  converts `bDisallowMeshPaintPerInstance_DEPRECATED`, StaticMeshComponent.cpp). The asset and the
   actor add **Polygoniser** (Surface Nets, Marching Cubes), **Blob Resolution** and **Blob
   Blend** (SDD-surfacing.md, Blob skins), each with an override and reset like sides, greyed
   while the build does not use them (Surface not Blobs). Blob resolution and blob blend follow
@@ -431,13 +433,13 @@ Standalone asset editor, opened from the grammar asset.
   the actor's override, else the asset, else Surface Nets.
 - `[Proposed — unconfirmed]` A live actor that references a grammar asset builds with the
   asset's stored parameter values. Inline text builds with the text's values.
-- Properties: recursion, basic angle, thickness, min thickness, seed, closed form, sides,
+- Properties: recursion, basic angle, thickness, min thickness, seed, surface, sides,
   size override, size mode and value; a grammar asset reference or inline grammar text.
   Inline `.ls` text is not converted; it builds as legacy text (below).
-- Min thickness, closed form and sides each have an override toggle, off by
+- Min thickness, surface and sides each have an override toggle, off by
   default, like size. Each size and surfacer setting is taken from the first of: the actor,
   when its override is on; the grammar text, when it states the setting; the grammar asset;
-  the default. Without a grammar asset, the actor's own min thickness, closed form and sides
+  the default. Without a grammar asset, the actor's own min thickness, surface and sides
   take the asset's place; size has no asset step and falls back to the core's default size.
 - Inline `.lsys` text (no grammar asset) with neither `size` nor `step` and the
   size override off builds at the core's default size.
@@ -445,11 +447,11 @@ Standalone asset editor, opened from the grammar asset.
   then takes the setting from the grammar text, the grammar asset or the default, and turning
   the override back on builds with the actor's kept value.
 - A live actor placed from a grammar asset starts each setting that has an
-  override (recursion, basic angle, thickness, size, min thickness, closed form, sides) from
+  override (recursion, basic angle, thickness, size, min thickness, surface, sides) from
   the first of: the grammar text, when it states the setting; the grammar asset; the default.
   Afterwards the actor's values are independent of the asset's.
 - The Details reset-to-default arrow of each setting that has an override
-  (recursion, basic angle, thickness, size mode and value, min thickness, closed form, sides)
+  (recursion, basic angle, thickness, size mode and value, min thickness, surface, sides)
   resets the actor's value to the value the setting would start from at placement, evaluated
   at the time of the reset: the grammar text, when it states the setting; else the grammar
   asset; else the default. Without a grammar asset (inline text) the same rule applies with no
@@ -459,7 +461,7 @@ Standalone asset editor, opened from the grammar asset.
 - `[Proposed — unconfirmed]` In Details each setting that has an override is editable while
   the build uses the actor's value of it, and greyed otherwise: with its override on, or, with
   it off, when nothing ahead of the actor gives the setting (without a grammar asset: min
-  thickness, closed form and sides the text does not state, and the size of `.ls` text). Each
+  thickness, surface and sides the text does not state, and the size of `.ls` text). Each
   override's checkbox stays inline, left of its value, and editable; size mode's checkbox
   also controls size value. Recursion, basic angle and thickness keep their override as an
   edit condition; the size and surfacer overrides are drawn by the live actor's Details
@@ -468,7 +470,7 @@ Standalone asset editor, opened from the grammar asset.
   row. With several actors selected, the arrow shows when any of them differs from its own
   value, and a reset sets each to its own value in one transaction. The default is the live
   actor's class default, which equals the core's defaults (recursion 4, basic angle 25,
-  thickness 50, Fit 200 cm, sides 8, closed form, min thickness 0).
+  thickness 50, Fit 200 cm, sides 8, surface Tubes, min thickness 0).
 - A grammar asset's size and surfacer settings start from its grammar text, for
   each setting the text states; otherwise from the default. `[Proposed — unconfirmed]` This
   applies when the asset is created, by the new-asset factory or by import; a reimport or a

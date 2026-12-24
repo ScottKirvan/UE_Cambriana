@@ -1,5 +1,6 @@
 #include "CambrianaGrammar.h"
 
+#include "CambrianaClosedForm.h"
 #include "EditorFramework/AssetImportData.h"
 
 UCambrianaGrammar::FOnGrammarChanged& UCambrianaGrammar::OnGrammarChanged()
@@ -34,6 +35,7 @@ void UCambrianaGrammar::PostInitProperties()
 void UCambrianaGrammar::PostLoad()
 {
 	Super::PostLoad();
+	Cambriana::ConvertClosedForm(bClosedForm_DEPRECATED, Surface);
 #if WITH_EDITORONLY_DATA
 	if (!AssetImportData)
 	{
