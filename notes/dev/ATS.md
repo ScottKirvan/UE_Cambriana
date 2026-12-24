@@ -33,6 +33,10 @@ Requirements: [SRS.md](SRS.md). Core tests: CambrianaCore repo, `notes/dev/ATS-c
 | ATS-23 | Given the new-seed button or a typed seed, then the stored seed changes and the preview rebuilds. | FR-08 |
 | ATS-24 | Given an imported grammar asset open in the grammar editor, then its Details shows Import Settings > Source File with the imported file's path; when Source File is cleared there, then the asset's own source file is unchanged until Save, and after Save it is cleared. | FR-04, FR-07 |
 | ATS-25 | Given blob primitives placed in the viewport, then they combine with grown parts into one skinned preview mesh. | FR-21 |
+| ATS-26 | Given a grammar asset of `sk.lsys` with Surface set to Blobs, when a live actor is placed from it with Polygoniser Surface Nets and then Marching Cubes, then each shows one closed blob skin (every edge in two triangles), every vertex within one voxel of the surface of the bones' summed field, and switching the polygoniser in the asset's or the actor's Details rebuilds the actor. `[Proposed — unconfirmed]` | FR-21, AR-04 |
+| ATS-27 | Given a lone bone with the blob surfacer, when polygonised by Marching Cubes in the plugin, then every vertex lies within one voxel of the capsule of the bone's radius, and its skin weights sum to 1. `[Proposed — unconfirmed]` | FR-21 |
+| ATS-28 | Given a blob skin grammar, when baked to a skeletal mesh, then vertices are bound to several bones (strongest 12 kept and renormalised), and the baked mesh placed at bind pose matches the live actor's within 0.001 cm. `[Proposed — unconfirmed]` | FR-20, FR-21 |
+| ATS-29 | Given a grammar asset or live actor saved with closed form on or off, when loaded, then Surface is Tubes or Blocks and it builds the same mesh. `[Proposed — unconfirmed]` | FR-21 |
 
 ## Live actor
 

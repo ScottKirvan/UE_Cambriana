@@ -73,7 +73,7 @@ grow {
 
 | Construct | Syntax |
 |---|---|
-| Settings | `generations`, `angle`, `thickness`, `size` (Fit target) or `step` (step length), `seed`; optional surfacer settings `sides`, `surface tubes` or `surface blocks`, `minthickness` (cm) |
+| Settings | `generations`, `angle`, `thickness`, `size` (Fit target) or `step` (step length), `seed`; optional surfacer settings `sides`, `surface tubes`, `surface blocks` or `surface blobs`, `minthickness` (cm), `blobresolution` (whole, 8 to 1024) and `blobblend` (greater than 1) `[Proposed — unconfirmed: blobs and the blob settings]` |
 | Comments | `#` to end of line, anywhere |
 | Modules | Names: `Spine`, `BranchA` |
 | Parameters | `pose param`, `shape param`, `structure param`, `param` |

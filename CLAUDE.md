@@ -331,11 +331,12 @@ agent's per-machine memory, so it holds on every machine.
 - Work goes one bounded step at a time, never as a multi-part phase. An agreed milestone step
   list is standing authorization to proceed through it.
 - Every testable step gets its own PR with exact hand-test steps. Don't wait for the author's
-  test before starting the next steps: build them stacked, each on the previous step's
-  branch, each with its own PR, so the author has a queue to test at the machine.
-- PRs into a milestone branch (for example `feat/m3-bake`) are merged by the session once the
-  author has tested them: rebase merge, delete the branch, then rebase the stack on top. PRs
-  into `main` are the author's to merge. Merges always use rebase merge (release-please).
+  test before starting the next steps.
+- Each repo has a `dev` branch. Step branches target `dev`, and the session merges its own
+  step PRs into `dev` once its own build and tests pass, without waiting for the author:
+  rebase merge, delete the branch, then rebase any stack on top. The author builds, tests and
+  merges `dev` into `main`. PRs into `main` are the author's to merge. Merges always use rebase
+  merge (release-please).
 - The session pushes its own and its sub-agents' work, and never hands the author a push.
   Push a step and open its PR as a draft as soon as its code builds, so the author can test
   while its tests run; the PR leaves draft when its tests pass. Before saying a PR is ready

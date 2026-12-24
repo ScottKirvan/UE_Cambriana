@@ -15,7 +15,7 @@ Every milestone also keeps ATS-05 (no experimental dependencies) passing.
 | M5 | Pose parameters | C4 | ATS-50 to ATS-52 |
 | M6 | Growth animation | C4 | ATS-53 to ATS-55 |
 | M7 | Rig controls | C5 | ATS-56 to ATS-59 |
-| M8 | Blobs | C6 | ATS-25 |
+| M8 | Blobs | C6 | ATS-25 to ATS-29 |
 | M9 | PCG and scripting | C3 | ATS-60, ATS-61 |
 | M10 | Release packaging and platforms | C6 | ATS-02, ATS-03, ATS-04, ATS-62 |
 
@@ -38,6 +38,19 @@ Each step is one PR with its acceptance test.
 | 10 | Detach on a baked mesh's right-click menu | ATS-44 |
 | 11 | Live actor Details Bake to Static Mesh and Bake to Skeletal Mesh | ATS-47 |
 | 12 | Grammar editor Details shows the asset's Import Settings | ATS-24 |
+
+## M8 steps
+
+Bone capsules first; hand-placed primitives (ATS-25) come after. Each step is one PR into
+`dev`.
+
+| # | Step | Tests |
+|---|---|---|
+| 1 | Surface dropdown (Tubes, Blocks) replaces closed form on the grammar asset and live actor | ATS-29 |
+| 2 | Core C6 delivered; Surface Blobs, Blob Resolution and Blob Blend reach the core; the live actor shows a Surface Nets blob skin | ATS-26 (Surface Nets) |
+| 3 | Polygoniser dropdown with Marching Cubes in the runtime module | ATS-26, ATS-27 |
+| 4 | Blob skin weights through Bake to Skeletal Mesh | ATS-28 |
+| 5 | User docs: grammar guide, grammar spec, Unreal guide | — |
 
 Rules text syntax colouring (FR-05) is deferred out of M3:
 [UE_Cambriana #36](https://github.com/ScottKirvan/UE_Cambriana/issues/36).

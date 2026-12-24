@@ -420,6 +420,15 @@ Standalone asset editor, opened from the grammar asset.
   sides, min thickness). A live actor that references the asset builds with the asset's
   settings, and the actor's own override toggles still win over them, as they win over a
   grammar file's settings.
+- `[Proposed — unconfirmed]` Blob skins: the closed form checkbox becomes a **Surface**
+  dropdown (Tubes, Blocks, Blobs) on the grammar asset and the live actor, with its override
+  in closed form's place; an asset or actor saved with closed form loads as Tubes or Blocks
+  (a deprecated property converted in `PostLoad`, as engine classes do). The asset and the
+  actor add **Polygoniser** (Surface Nets, Marching Cubes), **Blob Resolution** and **Blob
+  Blend** (SDD-surfacing.md, Blob skins), each with an override and reset like sides, greyed
+  while the build does not use them (Surface not Blobs). Blob resolution and blob blend follow
+  the text, asset, default order; the polygoniser is never in grammar text, so it comes from
+  the actor's override, else the asset, else Surface Nets.
 - `[Proposed — unconfirmed]` A live actor that references a grammar asset builds with the
   asset's stored parameter values. Inline text builds with the text's values.
 - Properties: recursion, basic angle, thickness, min thickness, seed, closed form, sides,
