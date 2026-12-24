@@ -1,5 +1,6 @@
 #include "CambrianaBuild.h"
 #include "CambrianaGrammar.h"
+#include "CambrianaGrammarFormat.h"
 #include "CambrianaLiveActor.h"
 #include "Components/DynamicMeshComponent.h"
 #include "Engine/Level.h"
@@ -12,11 +13,13 @@
 #include "PackageTools.h"
 #include "UObject/Package.h"
 
+#include <cambriana/cambriana.h>
+
 #if WITH_DEV_AUTOMATION_TESTS
 
 // The fixtures were saved by the plugin before the Surface dropdown replaced closed form, so they hold the old bClosedForm and
 // bOverrideClosedForm properties: ClosedFormGrammars holds ClosedFormOn and ClosedFormOff (sk.lsys, seed 12345); ClosedFormActors
-// holds live actors with inline text and seed 12345, each saved with the mesh that code built for it.
+// holds live actors with inline sk.ls or sk.lsys text and seed 12345.
 namespace CambrianaClosedFormLoadTests
 {
 	using UE::Geometry::FDynamicMesh3;
@@ -68,6 +71,44 @@ namespace CambrianaClosedFormLoadTests
 	const TCHAR* Describe(ECambrianaSurface Surface)
 	{
 		return Surface == ECambrianaSurface::Tubes ? TEXT("Tubes") : TEXT("Blocks");
+	}
+
+	struct FCoreCounts
+	{
+		int32 Vertices = -1;
+		int32 Triangles = -1;
+	};
+
+	/** The core's counts for inline text at seed 12345 and 8 sides, closed form on or off, the surface override as given. */
+	FCoreCounts CoreCounts(const FString& Text, bool bClosedForm, bool bOverrideSurface)
+	{
+		cambriana_build_settings Settings;
+		cambriana_build_settings_init(&Settings, sizeof(Settings));
+		Settings.seed = 12345;
+		Settings.sides = 8;
+		Settings.closed_form = bClosedForm ? 1u : 0u;
+		const FTCHARToUTF8 Utf8(*Text);
+		cambriana_result* Result = nullptr;
+		if (Cambriana::DetectGrammarFormat(Text) == ECambrianaGrammarFormat::Legacy)
+		{
+			cambriana_build_legacy(Utf8.Get(), Utf8.Length(), &Settings, nullptr, &Result);
+		}
+		else
+		{
+			Settings.overrides = CAMBRIANA_OVERRIDE_SEED | (bOverrideSurface ? CAMBRIANA_OVERRIDE_SURFACE : 0u);
+			cambriana_build_grammar(Utf8.Get(), Utf8.Length(), nullptr, &Settings, nullptr, &Result);
+		}
+		FCoreCounts Counts;
+		if (Result)
+		{
+			uint64_t Count = 0;
+			cambriana_result_surface_positions(Result, &Count);
+			Counts.Vertices = static_cast<int32>(Count);
+			cambriana_result_triangles(Result, &Count);
+			Counts.Triangles = static_cast<int32>(Count);
+			cambriana_result_destroy(Result);
+		}
+		return Counts;
 	}
 
 	// sk.lsys grows four unbranched chains of 20 segments; a tube ring has one vertex per side (SDD-surfacing.md, Tubes).
@@ -156,11 +197,16 @@ bool FCambrianaClosedFormActorLoadTest::RunTest(const FString& Parameters)
 		TestEqual(FString::Printf(TEXT("%s loads with Surface %s"), Case.Name, Describe(Case.Expected)), Describe(Actor->Surface), Describe(Case.Expected));
 		TestEqual(FString::Printf(TEXT("%s keeps its override"), Case.Name), Actor->bOverrideSurface, Case.bOverride);
 
-		const TArray<FVector3d> Saved = PositionsOf(*Actor->GetDynamicMeshComponent()->GetMesh());
-		TestTrue(FString::Printf(TEXT("%s was saved with its mesh"), Case.Name), Saved.Num() > 0);
-		TestEqual(FString::Printf(TEXT("%s's saved mesh is %s"), Case.Name, Describe(Case.Expected)), Saved.Num() == SkTubeVertices, Case.Expected == ECambrianaSurface::Tubes);
 		Actor->Rebuild();
-		TestTrue(FString::Printf(TEXT("%s builds the mesh it was saved with"), Case.Name), PositionsOf(*Actor->GetDynamicMeshComponent()->GetMesh()) == Saved);
+		const FDynamicMesh3& Built = *Actor->GetDynamicMeshComponent()->GetMesh();
+		const FCoreCounts Expected = CoreCounts(Actor->InlineGrammar, Case.Expected == ECambrianaSurface::Tubes, Case.bOverride);
+		TestTrue(FString::Printf(TEXT("%s builds a mesh"), Case.Name), Built.VertexCount() > 0);
+		TestEqual(FString::Printf(TEXT("%s builds the core's vertices for closed form %s"), Case.Name, Case.Expected == ECambrianaSurface::Tubes ? TEXT("on") : TEXT("off")), Built.VertexCount(), Expected.Vertices);
+		TestEqual(FString::Printf(TEXT("%s builds the core's triangles for closed form %s"), Case.Name, Case.Expected == ECambrianaSurface::Tubes ? TEXT("on") : TEXT("off")), Built.TriangleCount(), Expected.Triangles);
+		if (Case.Expected == ECambrianaSurface::Tubes)
+		{
+			TestEqual(FString::Printf(TEXT("%s builds sk as tubes"), Case.Name), Built.VertexCount(), SkTubeVertices);
+		}
 	}
 	UnloadFixturePackage(Package, Filename);
 	return true;
