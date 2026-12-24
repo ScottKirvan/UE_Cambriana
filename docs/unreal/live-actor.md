@@ -26,7 +26,7 @@ The actor's settings are in the **Cambriana** category of its Details panel.
 | **Basic Angle** | The turning angle in degrees; overrides the text's `angle` |
 | **Thickness** | Bone thickness as a percentage of bone length; overrides the text's `thickness` |
 | **Min Thickness** | Keeps every bone at least this many centimetres thick |
-| **Closed Form** | On wraps each bone in a tube; off gives each bone a box |
+| **Surface** | Tubes wraps each bone in a tube; Blocks gives each bone a box |
 | **Sides** | The number of sides of each tube, 3 or more |
 | **Size Mode** | Fit scales the whole form so its largest dimension is **Size Value**; Step makes one bone **Size Value** long |
 | **Size Value** | The target size in Fit mode, the step length in Step mode, in centimetres |
@@ -48,12 +48,12 @@ Each setting is taken from the first of these that gives it:
 | Setting | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|
 | **Recursion**, **Basic Angle**, **Thickness** | The actor, override on | The grammar text (`generations`, `angle`, `thickness`, or the `.ls` header) | The default | |
-| **Min Thickness**, **Closed Form**, **Sides** | The actor, override on | The `.lsys` text (`minthickness`, `surface`, `sides`) | The grammar asset | The actor's own value, for inline text |
+| **Min Thickness**, **Surface**, **Sides** | The actor, override on | The `.lsys` text (`minthickness`, `surface`, `sides`) | The grammar asset | The actor's own value, for inline text |
 | **Size Mode**, **Size Value** | The actor, override on | The `.lsys` text (`size` or `step`) | The grammar asset | For inline text: the default size for `.lsys`, the actor's own value for `.ls` |
 
-The defaults are recursion 4, basic angle 25, thickness 50, min thickness 0 cm, closed form on, 8 sides, and Fit at 200 cm.
+The defaults are recursion 4, basic angle 25, thickness 50, min thickness 0 cm, surface Tubes, 8 sides, and Fit at 200 cm.
 
-So, with inline text, **Min Thickness**, **Closed Form** and **Sides** are editable without their override when the text does not state them, and **Size Mode** and **Size Value** are editable without their override for legacy `.ls` text.
+So, with inline text, **Min Thickness**, **Surface** and **Sides** are editable without their override when the text does not state them, and **Size Mode** and **Size Value** are editable without their override for legacy `.ls` text.
 
 ### Resetting a setting
 

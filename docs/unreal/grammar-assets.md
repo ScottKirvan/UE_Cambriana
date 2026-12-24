@@ -74,11 +74,11 @@ A live actor has a seed of its own; see [Seed](./live-actor#seed).
 |---|---|---|---|---|
 | Size | **Size Mode** | Fit, Step | Fit | Fit scales the whole form so its largest dimension is **Size Value**. Step makes one bone **Size Value** long |
 | Size | **Size Value** | 0.01 cm or more | 200 cm | The target size in Fit mode, the step length in Step mode |
-| Surfacer | **Closed Form** | On or off | On | On wraps each bone in a tube; off gives each bone a box. The grammar's `surface tubes` and `surface blocks` |
+| Surfacer | **Surface** | Tubes, Blocks | Tubes | Tubes wraps each bone in a tube; Blocks gives each bone a box. The grammar's `surface tubes` and `surface blocks` |
 | Surfacer | **Sides** | 3 or more | 8 | The number of sides of each tube |
 | Surfacer | **Min Thickness** | 0 cm or more | 0 cm | Keeps every bone at least this thick |
 
-A value the `.lsys` text states wins over the asset's: the asset's **Size Mode** and **Size Value** apply only when the text states neither `size` nor `step`, and **Sides**, **Closed Form** and **Min Thickness** apply only when the text does not state `sides`, `surface` or `minthickness`. A live actor's override, when it is on, wins over both. See [Where each setting comes from](./live-actor#where-each-setting-comes-from).
+A value the `.lsys` text states wins over the asset's: the asset's **Size Mode** and **Size Value** apply only when the text states neither `size` nor `step`, and **Sides**, **Surface** and **Min Thickness** apply only when the text does not state `sides`, `surface` or `minthickness`. A live actor's override, when it is on, wins over both. See [Where each setting comes from](./live-actor#where-each-setting-comes-from).
 
 The asset's settings start from the text when the asset is created or imported. Editing the text later, or reimporting, leaves them as they are.
 
