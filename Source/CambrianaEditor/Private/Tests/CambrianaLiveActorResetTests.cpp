@@ -28,9 +28,9 @@ namespace CambrianaLiveActorResetTests
 	const FName SizeModeName = GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, SizeMode);
 	const FName SizeValueName = GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, SizeValue);
 	const FName SidesName = GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, Sides);
-	const FName ClosedFormName = GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, bClosedForm);
+	const FName SurfaceName = GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, Surface);
 	const FName MinThicknessName = GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, MinThickness);
-	const FName AllSettings[] = { RecursionName, BasicAngleName, ThicknessName, SizeModeName, SizeValueName, SidesName, ClosedFormName, MinThicknessName };
+	const FName AllSettings[] = { RecursionName, BasicAngleName, ThicknessName, SizeModeName, SizeValueName, SidesName, SurfaceName, MinThicknessName };
 
 	const TCHAR* StatingText = TEXT("generations 3\nangle 40\nsides 3\naxiom A\n\ngrow {\n    A -> F A\n}\n");
 
@@ -54,7 +54,7 @@ namespace CambrianaLiveActorResetTests
 			Grammar->SizeMode = ECambrianaSizeMode::Step;
 			Grammar->SizeValue = 10.0;
 			Grammar->Sides = 5;
-			Grammar->bClosedForm = false;
+			Grammar->Surface = ECambrianaSurface::Blocks;
 			Grammar->MinThickness = 20.0;
 		}
 		return Grammar;
@@ -68,7 +68,7 @@ namespace CambrianaLiveActorResetTests
 		Actor.SizeMode = SizeMode;
 		Actor.SizeValue = 99.0;
 		Actor.Sides = 9;
-		Actor.bClosedForm = !Actor.bClosedForm;
+		Actor.Surface = Actor.Surface == ECambrianaSurface::Tubes ? ECambrianaSurface::Blocks : ECambrianaSurface::Tubes;
 		Actor.MinThickness = 4.0;
 	}
 
@@ -76,13 +76,13 @@ namespace CambrianaLiveActorResetTests
 	{
 		return FString::Printf(TEXT("recursion %g, angle %g, thickness %g, size %s %g, sides %d, closed %s, min thickness %g"), Actor.Recursion,
 			Actor.BasicAngle, Actor.Thickness, Actor.SizeMode == ECambrianaSizeMode::Fit ? TEXT("Fit") : TEXT("Step"), Actor.SizeValue, Actor.Sides,
-			Actor.bClosedForm ? TEXT("yes") : TEXT("no"), Actor.MinThickness);
+			Actor.Surface == ECambrianaSurface::Tubes ? TEXT("tubes") : TEXT("blocks"), Actor.MinThickness);
 	}
 
 	FString DescribeOverrides(const ACambrianaLiveActor& Actor)
 	{
 		return FString::Printf(TEXT("recursion %d, angle %d, thickness %d, size %d, sides %d, closed %d, min thickness %d"), Actor.bOverrideRecursion,
-			Actor.bOverrideBasicAngle, Actor.bOverrideThickness, Actor.bOverrideSize, Actor.bOverrideSides, Actor.bOverrideClosedForm,
+			Actor.bOverrideBasicAngle, Actor.bOverrideThickness, Actor.bOverrideSize, Actor.bOverrideSides, Actor.bOverrideSurface,
 			Actor.bOverrideMinThickness);
 	}
 
@@ -169,7 +169,7 @@ bool FCambrianaLiveActorResetFromAssetTest::RunTest(const FString& Parameters)
 	const TSharedRef<IPropertyRowGenerator> Rows = MakeRows({ Actor });
 	ResetEverySetting(*this, *Rows);
 
-	TestEqual(TEXT("Recursion, angle and sides are the text's; size, closed form and min thickness the asset's; thickness the default"),
+	TestEqual(TEXT("Recursion, angle and sides are the text's; size, surface and min thickness the asset's; thickness the default"),
 		DescribeSettings(*Actor), FString(TEXT("recursion 3, angle 40, thickness 50, size Step 10, sides 3, closed no, min thickness 20")));
 	TestEqual(TEXT("Every override checkbox is as it was"), DescribeOverrides(*Actor), Overrides);
 	DestroyActor(Actor);

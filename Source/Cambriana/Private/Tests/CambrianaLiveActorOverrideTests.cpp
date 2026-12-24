@@ -21,9 +21,9 @@ namespace CambrianaLiveActorOverrideTests
 		return FString::Printf(TEXT("%g"), Value);
 	}
 
-	FString Bool(bool bValue)
+	FString Surface(ECambrianaSurface Value)
 	{
-		return bValue ? TEXT("true") : TEXT("false");
+		return Value == ECambrianaSurface::Tubes ? TEXT("Tubes") : TEXT("Blocks");
 	}
 
 	FString Size(ECambrianaSizeMode Mode, double Value)
@@ -55,9 +55,9 @@ namespace CambrianaLiveActorOverrideTests
 	const FSetting Sides{ TEXT("sides"), &ACambrianaLiveActor::bOverrideSides,
 		[](const ACambrianaLiveActor& Actor) { return Number(Actor.Sides); },
 		[](const FCambrianaBuildReport& Report) { return Number(Report.Sides); } };
-	const FSetting ClosedForm{ TEXT("closed form"), &ACambrianaLiveActor::bOverrideClosedForm,
-		[](const ACambrianaLiveActor& Actor) { return Bool(Actor.bClosedForm); },
-		[](const FCambrianaBuildReport& Report) { return Bool(Report.bClosedForm); } };
+	const FSetting SurfaceSetting{ TEXT("surface"), &ACambrianaLiveActor::bOverrideSurface,
+		[](const ACambrianaLiveActor& Actor) { return Surface(Actor.Surface); },
+		[](const FCambrianaBuildReport& Report) { return Surface(Report.Surface); } };
 	const FSetting MinThickness{ TEXT("min thickness"), &ACambrianaLiveActor::bOverrideMinThickness,
 		[](const ACambrianaLiveActor& Actor) { return Number(Actor.MinThickness); },
 		[](const FCambrianaBuildReport& Report) { return Number(Report.MinThickness); } };
@@ -79,7 +79,7 @@ namespace CambrianaLiveActorOverrideTests
 		Actor.SizeMode = ECambrianaSizeMode::Step;
 		Actor.SizeValue = 7.0;
 		Actor.Sides = 5;
-		Actor.bClosedForm = true;
+		Actor.Surface = ECambrianaSurface::Tubes;
 		Actor.MinThickness = 2.0;
 	}
 
@@ -164,7 +164,7 @@ bool FCambrianaLiveActorOverridesKeepValuesLsysTest::RunTest(const FString& Para
 		{ Thickness, TEXT("10"), TEXT("50") },
 		{ SizeSetting, TEXT("Step 7"), TEXT("Fit 50") },
 		{ Sides, TEXT("5"), TEXT("3") },
-		{ ClosedForm, TEXT("true"), TEXT("false") },
+		{ SurfaceSetting, TEXT("Tubes"), TEXT("Blocks") },
 		{ MinThickness, TEXT("2"), TEXT("5") },
 	};
 	for (const ETextSource Source : { ETextSource::Inline, ETextSource::Asset })

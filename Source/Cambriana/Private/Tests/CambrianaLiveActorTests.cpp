@@ -113,7 +113,7 @@ bool FCambrianaLiveActorSettingsTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("Basic angle comes from the grammar by default"), Defaults.BasicAngle.IsSet());
 	TestFalse(TEXT("Thickness comes from the grammar by default"), Defaults.Thickness.IsSet());
 	TestEqual(TEXT("Default min thickness"), Defaults.MinThickness, 0.0);
-	TestTrue(TEXT("Closed form by default"), Defaults.bClosedForm);
+	TestTrue(TEXT("Surface Tubes by default"), Defaults.Surface == ECambrianaSurface::Tubes);
 	TestEqual(TEXT("Default sides"), Defaults.Sides, 8);
 	TestTrue(TEXT("Fit by default"), Defaults.SizeMode == ECambrianaSizeMode::Fit);
 	TestEqual(TEXT("Default target size"), Defaults.SizeValue, 200.0);
@@ -126,7 +126,7 @@ bool FCambrianaLiveActorSettingsTest::RunTest(const FString& Parameters)
 	Actor->bOverrideThickness = true;
 	Actor->Thickness = 40.0;
 	Actor->MinThickness = 0.5;
-	Actor->bClosedForm = false;
+	Actor->Surface = ECambrianaSurface::Blocks;
 	Actor->Sides = 5;
 	Actor->SizeMode = ECambrianaSizeMode::Step;
 	Actor->SizeValue = 12.0;
@@ -138,7 +138,7 @@ bool FCambrianaLiveActorSettingsTest::RunTest(const FString& Parameters)
 	TestEqual(TEXT("Basic angle override"), Input.Settings.BasicAngle.Get(0.0), 30.0);
 	TestEqual(TEXT("Thickness override"), Input.Settings.Thickness.Get(0.0), 40.0);
 	TestEqual(TEXT("Min thickness"), Input.Settings.MinThickness, 0.5);
-	TestFalse(TEXT("Closed form"), Input.Settings.bClosedForm);
+	TestTrue(TEXT("Surface Blocks"), Input.Settings.Surface == ECambrianaSurface::Blocks);
 	TestEqual(TEXT("Sides"), Input.Settings.Sides, 5);
 	TestTrue(TEXT("Size mode"), Input.Settings.SizeMode == ECambrianaSizeMode::Step);
 	TestEqual(TEXT("Size value"), Input.Settings.SizeValue, 12.0);

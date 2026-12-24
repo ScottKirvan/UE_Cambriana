@@ -16,11 +16,11 @@ namespace CambrianaLiveActorGapTests
 	const FName SettingBasicAngle = GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, BasicAngle);
 	const FName SettingThickness = GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, Thickness);
 	const FName SettingMinThickness = GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, MinThickness);
-	const FName SettingClosedForm = GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, bClosedForm);
+	const FName SettingSurface = GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, Surface);
 	const FName SettingSides = GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, Sides);
 	const FName SettingSizeMode = GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, SizeMode);
 	const FName SettingSizeValue = GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, SizeValue);
-	const FName AllSettings[] = { SettingRecursion, SettingBasicAngle, SettingThickness, SettingMinThickness, SettingClosedForm, SettingSides, SettingSizeMode, SettingSizeValue };
+	const FName AllSettings[] = { SettingRecursion, SettingBasicAngle, SettingThickness, SettingMinThickness, SettingSurface, SettingSides, SettingSizeMode, SettingSizeValue };
 
 	UCambrianaGrammar* NewGrammar(const TCHAR* Text)
 	{
@@ -63,7 +63,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCambrianaLiveActorUsesOwnValueTest,
 bool FCambrianaLiveActorUsesOwnValueTest::RunTest(const FString& Parameters)
 {
 	// SDD-unreal.md, Live actor: an override on uses the actor's value. With it off, recursion, basic angle and thickness come from the
-	// text; min thickness, closed form and sides from the text when it states them, else the asset, else the actor without an asset;
+	// text; min thickness, surface and sides from the text when it states them, else the asset, else the actor without an asset;
 	// size from the asset, else, for inline .ls text, the actor.
 	FCambrianaTestWorld World;
 	ACambrianaLiveActor* Actor = World.Get()->SpawnActor<ACambrianaLiveActor>();
@@ -74,11 +74,11 @@ bool FCambrianaLiveActorUsesOwnValueTest::RunTest(const FString& Parameters)
 
 	Actor->Grammar = nullptr;
 	Actor->InlineGrammar = LegacyText;
-	TestEqual(TEXT("Inline .ls text"), UsedNames(*Actor), Names({ SettingMinThickness, SettingClosedForm, SettingSides, SettingSizeMode, SettingSizeValue }));
+	TestEqual(TEXT("Inline .ls text"), UsedNames(*Actor), Names({ SettingMinThickness, SettingSurface, SettingSides, SettingSizeMode, SettingSizeValue }));
 	Actor->InlineGrammar = LsysStatingSides;
-	TestEqual(TEXT("Inline .lsys text stating sides"), UsedNames(*Actor), Names({ SettingMinThickness, SettingClosedForm }));
+	TestEqual(TEXT("Inline .lsys text stating sides"), UsedNames(*Actor), Names({ SettingMinThickness, SettingSurface }));
 	Actor->InlineGrammar = LsysStatingMinThickness;
-	TestEqual(TEXT("Inline .lsys text stating min thickness"), UsedNames(*Actor), Names({ SettingClosedForm, SettingSides }));
+	TestEqual(TEXT("Inline .lsys text stating min thickness"), UsedNames(*Actor), Names({ SettingSurface, SettingSides }));
 
 	Actor->Grammar = NewGrammar(LsysStatingSides);
 	TestEqual(TEXT("An asset holding .lsys text"), UsedNames(*Actor), FString());
@@ -95,7 +95,7 @@ bool FCambrianaLiveActorUsesOwnValueTest::RunTest(const FString& Parameters)
 	const FOverride Overrides[] = {
 		{ &ACambrianaLiveActor::bOverrideRecursion, SettingRecursion }, { &ACambrianaLiveActor::bOverrideBasicAngle, SettingBasicAngle },
 		{ &ACambrianaLiveActor::bOverrideThickness, SettingThickness }, { &ACambrianaLiveActor::bOverrideMinThickness, SettingMinThickness },
-		{ &ACambrianaLiveActor::bOverrideClosedForm, SettingClosedForm }, { &ACambrianaLiveActor::bOverrideSides, SettingSides },
+		{ &ACambrianaLiveActor::bOverrideSurface, SettingSurface }, { &ACambrianaLiveActor::bOverrideSides, SettingSides },
 	};
 	for (const FOverride& Override : Overrides)
 	{
@@ -179,7 +179,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCambrianaSettingDefaultsTest,
 bool FCambrianaSettingDefaultsTest::RunTest(const FString& Parameters)
 {
 	// SDD-unreal.md, Live actor: the live actor's class default equals the core's defaults (recursion 4, basic angle 25, thickness 50,
-	// Fit 200 cm, sides 8, closed form, min thickness 0); a grammar asset's settings default to the live actor's.
+	// Fit 200 cm, sides 8, surface Tubes, min thickness 0); a grammar asset's settings default to the live actor's.
 	const ACambrianaLiveActor* Actor = GetDefault<ACambrianaLiveActor>();
 	TestEqual(TEXT("Actor recursion"), Actor->Recursion, 4.0);
 	TestEqual(TEXT("Actor basic angle"), Actor->BasicAngle, 25.0);
@@ -187,14 +187,14 @@ bool FCambrianaSettingDefaultsTest::RunTest(const FString& Parameters)
 	TestTrue(TEXT("Actor size mode is Fit"), Actor->SizeMode == ECambrianaSizeMode::Fit);
 	TestEqual(TEXT("Actor size value"), Actor->SizeValue, 200.0);
 	TestEqual(TEXT("Actor sides"), Actor->Sides, 8);
-	TestTrue(TEXT("Actor closed form"), Actor->bClosedForm);
+	TestTrue(TEXT("Actor surface Tubes"), Actor->Surface == ECambrianaSurface::Tubes);
 	TestEqual(TEXT("Actor min thickness"), Actor->MinThickness, 0.0);
 
 	const UCambrianaGrammar* Grammar = GetDefault<UCambrianaGrammar>();
 	TestTrue(TEXT("Asset size mode is Fit"), Grammar->SizeMode == ECambrianaSizeMode::Fit);
 	TestEqual(TEXT("Asset size value"), Grammar->SizeValue, 200.0);
 	TestEqual(TEXT("Asset sides"), Grammar->Sides, 8);
-	TestTrue(TEXT("Asset closed form"), Grammar->bClosedForm);
+	TestTrue(TEXT("Asset surface Tubes"), Grammar->Surface == ECambrianaSurface::Tubes);
 	TestEqual(TEXT("Asset min thickness"), Grammar->MinThickness, 0.0);
 
 	const FCambrianaOverridableSettings Starting = Actor->GetStartingSettings();

@@ -14,13 +14,13 @@ namespace CambrianaLiveActorPlacementTests
 	{
 		return FString::Printf(TEXT("recursion %g, angle %g, thickness %g, size %s %g, sides %d, surface %s, min thickness %g"),
 			Actor.Recursion, Actor.BasicAngle, Actor.Thickness, Actor.SizeMode == ECambrianaSizeMode::Fit ? TEXT("Fit") : TEXT("Step"),
-			Actor.SizeValue, Actor.Sides, Actor.bClosedForm ? TEXT("tubes") : TEXT("blocks"), Actor.MinThickness);
+			Actor.SizeValue, Actor.Sides, Actor.Surface == ECambrianaSurface::Tubes ? TEXT("tubes") : TEXT("blocks"), Actor.MinThickness);
 	}
 
 	FString DescribeOverrides(const ACambrianaLiveActor& Actor)
 	{
 		const bool Flags[] = { Actor.bOverrideRecursion, Actor.bOverrideBasicAngle, Actor.bOverrideThickness, Actor.bOverrideSize,
-			Actor.bOverrideSides, Actor.bOverrideClosedForm, Actor.bOverrideMinThickness };
+			Actor.bOverrideSides, Actor.bOverrideSurface, Actor.bOverrideMinThickness };
 		FString Text;
 		for (const bool bFlag : Flags)
 		{
@@ -38,17 +38,17 @@ namespace CambrianaLiveActorPlacementTests
 		Actor.SizeMode = ECambrianaSizeMode::Fit;
 		Actor.SizeValue = 333.0;
 		Actor.Sides = 13;
-		Actor.bClosedForm = true;
+		Actor.Surface = ECambrianaSurface::Tubes;
 		Actor.MinThickness = 0.5;
 	}
 
-	UCambrianaGrammar* MakeGrammar(const FString& Text, ECambrianaSizeMode SizeMode, double SizeValue, int32 Sides, bool bClosedForm, double MinThickness)
+	UCambrianaGrammar* MakeGrammar(const FString& Text, ECambrianaSizeMode SizeMode, double SizeValue, int32 Sides, ECambrianaSurface Surface, double MinThickness)
 	{
 		UCambrianaGrammar* Grammar = Cambriana::Tests::MakeGrammar(Text);
 		Grammar->SizeMode = SizeMode;
 		Grammar->SizeValue = SizeValue;
 		Grammar->Sides = Sides;
-		Grammar->bClosedForm = bClosedForm;
+		Grammar->Surface = Surface;
 		Grammar->MinThickness = MinThickness;
 		return Grammar;
 	}
@@ -70,16 +70,16 @@ bool FCambrianaLiveActorPlacementStartsSettingsTest::RunTest(const FString& Para
 	const FCase Cases[] = {
 		{ TEXT(".lsys text stating every setting"),
 			MakeGrammar(FString(TEXT("generations 6\nangle 30\nthickness 40%\nsize 50cm\nsides 3\nsurface blocks\nminthickness 5cm\n")) + GrowRule,
-				ECambrianaSizeMode::Step, 10.0, 5, true, 20.0),
+				ECambrianaSizeMode::Step, 10.0, 5, ECambrianaSurface::Tubes, 20.0),
 			TEXT("recursion 6, angle 30, thickness 40, size Fit 50, sides 3, surface blocks, min thickness 5") },
 		{ TEXT(".lsys text stating step and surface tubes"),
-			MakeGrammar(FString(TEXT("step 2cm\nsurface tubes\n")) + GrowRule, ECambrianaSizeMode::Fit, 80.0, 5, false, 20.0),
+			MakeGrammar(FString(TEXT("step 2cm\nsurface tubes\n")) + GrowRule, ECambrianaSizeMode::Fit, 80.0, 5, ECambrianaSurface::Blocks, 20.0),
 			TEXT("recursion 4, angle 25, thickness 50, size Step 2, sides 5, surface tubes, min thickness 20") },
 		{ TEXT(".lsys text stating no settings"),
-			MakeGrammar(GrowRule, ECambrianaSizeMode::Step, 10.0, 5, false, 20.0),
+			MakeGrammar(GrowRule, ECambrianaSizeMode::Step, 10.0, 5, ECambrianaSurface::Blocks, 20.0),
 			TEXT("recursion 4, angle 25, thickness 50, size Step 10, sides 5, surface blocks, min thickness 20") },
 		{ TEXT(".ls text"),
-			MakeGrammar(TEXT("7\n45\n30\nA\nA=F'A\n@\n"), ECambrianaSizeMode::Step, 10.0, 5, false, 20.0),
+			MakeGrammar(TEXT("7\n45\n30\nA\nA=F'A\n@\n"), ECambrianaSizeMode::Step, 10.0, 5, ECambrianaSurface::Blocks, 20.0),
 			TEXT("recursion 7, angle 45, thickness 30, size Step 10, sides 5, surface blocks, min thickness 20") },
 	};
 	for (const FCase& Case : Cases)
@@ -111,7 +111,7 @@ bool FCambrianaLiveActorPlacementIndependentTest::RunTest(const FString& Paramet
 	{
 		return false;
 	}
-	UCambrianaGrammar* Grammar = MakeGrammar(FString(TEXT("generations 6\nsides 3\n")) + GrowRule, ECambrianaSizeMode::Step, 10.0, 5, false, 20.0);
+	UCambrianaGrammar* Grammar = MakeGrammar(FString(TEXT("generations 6\nsides 3\n")) + GrowRule, ECambrianaSizeMode::Step, 10.0, 5, ECambrianaSurface::Blocks, 20.0);
 	Actor->PlaceFromGrammar(Grammar);
 	const FString Placed = TEXT("recursion 6, angle 25, thickness 50, size Step 10, sides 3, surface blocks, min thickness 20");
 	TestEqual(TEXT("The placed actor's settings"), Describe(*Actor), Placed);
@@ -119,7 +119,7 @@ bool FCambrianaLiveActorPlacementIndependentTest::RunTest(const FString& Paramet
 	Grammar->GrammarText = FString(TEXT("generations 2\nsides 4\n")) + GrowRule;
 	Grammar->SizeMode = ECambrianaSizeMode::Fit;
 	Grammar->SizeValue = 90.0;
-	Grammar->bClosedForm = true;
+	Grammar->Surface = ECambrianaSurface::Tubes;
 	Grammar->MinThickness = 1.0;
 	Actor->Rebuild();
 	TestEqual(TEXT("Changing the asset's text and settings leaves the actor's settings"), Describe(*Actor), Placed);
