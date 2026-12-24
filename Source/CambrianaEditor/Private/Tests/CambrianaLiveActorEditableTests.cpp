@@ -32,7 +32,7 @@ namespace CambrianaLiveActorEditableTests
 		{ TEXT("BasicAngle"), TEXT("bOverrideBasicAngle"), TEXT("bOverrideBasicAngle") },
 		{ TEXT("Thickness"), TEXT("bOverrideThickness"), TEXT("bOverrideThickness") },
 		{ TEXT("MinThickness"), TEXT("bOverrideMinThickness"), TEXT("bOverrideMinThickness") },
-		{ TEXT("bClosedForm"), TEXT("bOverrideClosedForm"), TEXT("bOverrideClosedForm") },
+		{ TEXT("Surface"), TEXT("bOverrideSurface"), TEXT("bOverrideSurface") },
 		{ TEXT("Sides"), TEXT("bOverrideSides"), TEXT("bOverrideSides") },
 		{ TEXT("SizeMode"), TEXT("bOverrideSize"), TEXT("bOverrideSize") },
 		{ TEXT("SizeValue"), NAME_None, TEXT("bOverrideSize") },
@@ -185,17 +185,17 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCambrianaLiveActorDetailsEditableTest,
 bool FCambrianaLiveActorDetailsEditableTest::RunTest(const FString& Parameters)
 {
 	// SDD-unreal.md, Live actor: an override on uses the actor's value. With it off, recursion, basic angle and thickness come from the
-	// text; min thickness, closed form and sides from the text when it states them, else the asset, else the actor without an asset;
+	// text; min thickness, surface and sides from the text when it states them, else the asset, else the actor without an asset;
 	// size from the asset, else, for inline .ls text, the actor, else (inline .lsys) the text or the core's default.
 	const TArray<FEditableCase> Cases = {
-		{ TEXT("inline .ls text, overrides off"), nullptr, LegacyText, false, { TEXT("MinThickness"), TEXT("bClosedForm"), TEXT("Sides"), TEXT("SizeMode"), TEXT("SizeValue") } },
-		{ TEXT("inline .lsys text stating sides, overrides off"), nullptr, LsysStatingSides, false, { TEXT("MinThickness"), TEXT("bClosedForm") } },
+		{ TEXT("inline .ls text, overrides off"), nullptr, LegacyText, false, { TEXT("MinThickness"), TEXT("Surface"), TEXT("Sides"), TEXT("SizeMode"), TEXT("SizeValue") } },
+		{ TEXT("inline .lsys text stating sides, overrides off"), nullptr, LsysStatingSides, false, { TEXT("MinThickness"), TEXT("Surface") } },
 		{ TEXT("an asset holding .lsys text, overrides off"), LsysStatingSides, TEXT(""), false, {} },
 		{ TEXT("an asset holding .ls text, overrides off"), LegacyText, TEXT(""), false, {} },
 		{ TEXT("an asset holding .lsys text, overrides on"), LsysStatingSides, TEXT(""), true,
-			{ TEXT("Recursion"), TEXT("BasicAngle"), TEXT("Thickness"), TEXT("MinThickness"), TEXT("bClosedForm"), TEXT("Sides"), TEXT("SizeMode"), TEXT("SizeValue") } },
+			{ TEXT("Recursion"), TEXT("BasicAngle"), TEXT("Thickness"), TEXT("MinThickness"), TEXT("Surface"), TEXT("Sides"), TEXT("SizeMode"), TEXT("SizeValue") } },
 		{ TEXT("inline .lsys text stating sides, overrides on"), nullptr, LsysStatingSides, true,
-			{ TEXT("Recursion"), TEXT("BasicAngle"), TEXT("Thickness"), TEXT("MinThickness"), TEXT("bClosedForm"), TEXT("Sides"), TEXT("SizeMode"), TEXT("SizeValue") } },
+			{ TEXT("Recursion"), TEXT("BasicAngle"), TEXT("Thickness"), TEXT("MinThickness"), TEXT("Surface"), TEXT("Sides"), TEXT("SizeMode"), TEXT("SizeValue") } },
 	};
 
 	for (const FEditableCase& Case : Cases)

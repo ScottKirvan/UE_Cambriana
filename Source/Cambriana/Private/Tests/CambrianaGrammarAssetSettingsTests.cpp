@@ -106,7 +106,7 @@ bool FCambrianaGrammarAssetSettingsDefaultsTest::RunTest(const FString& Paramete
 	const ACambrianaLiveActor* Actor = GetDefault<ACambrianaLiveActor>();
 	TestTrue(TEXT("Size mode"), Grammar->SizeMode == Actor->SizeMode);
 	TestEqual(TEXT("Size value"), Grammar->SizeValue, Actor->SizeValue);
-	TestEqual(TEXT("Closed form"), Grammar->bClosedForm, Actor->bClosedForm);
+	TestTrue(TEXT("Surface"), Grammar->Surface == Actor->Surface);
 	TestEqual(TEXT("Sides"), Grammar->Sides, Actor->Sides);
 	TestEqual(TEXT("Min thickness"), Grammar->MinThickness, Actor->MinThickness);
 	return true;
@@ -118,7 +118,7 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCambrianaGrammarAssetSettingsEditableTest,
 
 bool FCambrianaGrammarAssetSettingsEditableTest::RunTest(const FString& Parameters)
 {
-	for (const TCHAR* Name : { TEXT("SizeMode"), TEXT("SizeValue"), TEXT("bClosedForm"), TEXT("Sides"), TEXT("MinThickness") })
+	for (const TCHAR* Name : { TEXT("SizeMode"), TEXT("SizeValue"), TEXT("Surface"), TEXT("Sides"), TEXT("MinThickness") })
 	{
 		const FProperty* Property = UCambrianaGrammar::StaticClass()->FindPropertyByName(Name);
 		if (TestNotNull(FString::Printf(TEXT("%s is a property"), Name), Property))
@@ -177,14 +177,14 @@ bool FCambrianaGrammarAssetSurfacerAndSizeTest::RunTest(const FString& Parameter
 	Inline->InlineGrammar = Text;
 	Inline->SizeMode = ECambrianaSizeMode::Step;
 	Inline->SizeValue = 10.0;
-	Inline->bClosedForm = false;
+	Inline->Surface = ECambrianaSurface::Blocks;
 	Inline->MinThickness = 20.0;
 	Inline->Rebuild();
 
 	UCambrianaGrammar* Grammar = MakeGrammar(Text);
 	Grammar->SizeMode = ECambrianaSizeMode::Step;
 	Grammar->SizeValue = 10.0;
-	Grammar->bClosedForm = false;
+	Grammar->Surface = ECambrianaSurface::Blocks;
 	Grammar->MinThickness = 20.0;
 	FromAsset->SetGrammar(Grammar);
 
@@ -300,27 +300,27 @@ bool FCambrianaGrammarAssetSurfacerOverridesTest::RunTest(const FString& Paramet
 		return false;
 	}
 	TestFalse(TEXT("Sides override is off by default"), Actor->bOverrideSides);
-	TestFalse(TEXT("Closed form override is off by default"), Actor->bOverrideClosedForm);
+	TestFalse(TEXT("Surface override is off by default"), Actor->bOverrideSurface);
 	TestFalse(TEXT("Min thickness override is off by default"), Actor->bOverrideMinThickness);
 
 	UCambrianaGrammar* Grammar = MakeGrammar(Text);
 	Grammar->Sides = 3;
-	Grammar->bClosedForm = true;
+	Grammar->Surface = ECambrianaSurface::Tubes;
 	Grammar->MinThickness = 0.0;
 	Actor->bOverrideSides = true;
 	Actor->Sides = 5;
-	Actor->bOverrideClosedForm = true;
-	Actor->bClosedForm = false;
+	Actor->bOverrideSurface = true;
+	Actor->Surface = ECambrianaSurface::Blocks;
 	Actor->bOverrideMinThickness = true;
 	Actor->MinThickness = 20.0;
 	Actor->SetGrammar(Grammar);
 
 	const FCambrianaBuildSettings& Used = Actor->GetLastBuildInput().Settings;
 	TestEqual(TEXT("The actor's sides are used"), Used.Sides, 5);
-	TestFalse(TEXT("The actor's closed form is used"), Used.bClosedForm);
+	TestTrue(TEXT("The actor's surface is used"), Used.Surface == ECambrianaSurface::Blocks);
 	TestEqual(TEXT("The actor's min thickness is used"), Used.MinThickness, 20.0);
 
-	Actor->bOverrideClosedForm = false;
+	Actor->bOverrideSurface = false;
 	Actor->bOverrideMinThickness = false;
 	Actor->Rebuild();
 	TestEqual(TEXT("Closed tubes with the actor's sides: 84 rings of 5 vertices"), MeshOf(Actor).VertexCount(), 84 * 5);
@@ -347,13 +347,13 @@ bool FCambrianaGrammarAssetShownSurfacerTest::RunTest(const FString& Parameters)
 	Actor->SizeMode = ECambrianaSizeMode::Step;
 	Actor->SizeValue = 7.0;
 	Actor->Sides = 5;
-	Actor->bClosedForm = false;
+	Actor->Surface = ECambrianaSurface::Blocks;
 	Actor->MinThickness = 2.0;
 	UCambrianaGrammar* Grammar = MakeGrammar(Text);
 	Grammar->SizeMode = ECambrianaSizeMode::Step;
 	Grammar->SizeValue = 10.0;
 	Grammar->Sides = 3;
-	Grammar->bClosedForm = true;
+	Grammar->Surface = ECambrianaSurface::Tubes;
 	Grammar->MinThickness = 20.0;
 	Actor->SetGrammar(Grammar);
 
@@ -362,13 +362,13 @@ bool FCambrianaGrammarAssetShownSurfacerTest::RunTest(const FString& Parameters)
 		TestTrue(When + TEXT(": the actor keeps its size mode"), Actor->SizeMode == ECambrianaSizeMode::Step);
 		TestEqual(When + TEXT(": the actor keeps its size value"), Actor->SizeValue, 7.0);
 		TestEqual(When + TEXT(": the actor keeps its sides"), Actor->Sides, 5);
-		TestFalse(When + TEXT(": the actor keeps its closed form"), Actor->bClosedForm);
+		TestTrue(When + TEXT(": the actor keeps its surface"), Actor->Surface == ECambrianaSurface::Blocks);
 		TestEqual(When + TEXT(": the actor keeps its min thickness"), Actor->MinThickness, 2.0);
 	};
 	ExpectActorValuesKept(TEXT("Built from the asset"));
 	const FCambrianaBuildSettings& Used = Actor->GetLastBuildInput().Settings;
 	TestEqual(TEXT("The build used the asset's sides"), Used.Sides, 3);
-	TestTrue(TEXT("The build used the asset's closed form"), Used.bClosedForm);
+	TestTrue(TEXT("The build used the asset's surface"), Used.Surface == ECambrianaSurface::Tubes);
 	TestEqual(TEXT("The build used the asset's min thickness"), Used.MinThickness, 20.0);
 	TestEqual(TEXT("The build used the asset's size value"), Used.SizeValue, 10.0);
 
@@ -381,7 +381,7 @@ bool FCambrianaGrammarAssetShownSurfacerTest::RunTest(const FString& Parameters)
 	};
 	const FOverride Overrides[] = {
 		{ TEXT("sides"), &ACambrianaLiveActor::bOverrideSides },
-		{ TEXT("closed form"), &ACambrianaLiveActor::bOverrideClosedForm },
+		{ TEXT("surface"), &ACambrianaLiveActor::bOverrideSurface },
 		{ TEXT("min thickness"), &ACambrianaLiveActor::bOverrideMinThickness },
 		{ TEXT("size"), &ACambrianaLiveActor::bOverrideSize },
 	};
@@ -426,7 +426,7 @@ namespace
 		{
 			UCambrianaGrammar* Grammar = MakeGrammar(Text);
 			Grammar->Sides = Actor->Sides;
-			Grammar->bClosedForm = Actor->bClosedForm;
+			Grammar->Surface = Actor->Surface;
 			Grammar->MinThickness = Actor->MinThickness;
 			Actor->SetGrammar(Grammar);
 		}
@@ -495,7 +495,7 @@ bool FCambrianaGrammarAssetActorSidesOverLsysTest::RunTest(const FString& Parame
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCambrianaGrammarAssetLsysSurfaceTest,
-	"Cambriana.GrammarAsset.Settings.LsysTextSurfaceBlocksWinsUnlessClosedFormIsOverridden",
+	"Cambriana.GrammarAsset.Settings.LsysTextSurfaceBlocksWinsUnlessSurfaceIsOverridden",
 	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::ProductFilter)
 
 bool FCambrianaGrammarAssetLsysSurfaceTest::RunTest(const FString& Parameters)
@@ -511,14 +511,14 @@ bool FCambrianaGrammarAssetLsysSurfaceTest::RunTest(const FString& Parameters)
 			FCambrianaTestWorld World;
 			const ACambrianaLiveActor* Actor = BuildLsysWith(World.Get(), Source, TEXT("surface blocks"), [bOverride](ACambrianaLiveActor& Actor)
 				{
-					Actor.bOverrideClosedForm = bOverride;
-					Actor.bClosedForm = true;
+					Actor.bOverrideSurface = bOverride;
+					Actor.Surface = ECambrianaSurface::Tubes;
 				});
 			if (!TestNotNull(TEXT("Actor spawned"), Actor))
 			{
 				continue;
 			}
-			const FString Case = FString::Printf(TEXT("%s, closed form override %s"), Describe(Source), bOverride ? TEXT("on") : TEXT("off"));
+			const FString Case = FString::Printf(TEXT("%s, surface override %s"), Describe(Source), bOverride ? TEXT("on") : TEXT("off"));
 			TestTrue(FString::Printf(TEXT("%s: vertex positions are the core's %s"), *Case, bOverride ? TEXT("tubes") : TEXT("blocks")),
 				PositionsOf(Actor) == (bOverride ? Tubes : Blocks));
 		}
@@ -585,8 +585,8 @@ bool FCambrianaGrammarAssetSettingChangeRebuildsTest::RunTest(const FString& Par
 	};
 	ExpectRebuild(GET_MEMBER_NAME_CHECKED(UCambrianaGrammar, Sides), [Grammar] { Grammar->Sides = 5; },
 		[](const FCambrianaBuildSettings& Settings) { return Settings.Sides == 5; });
-	ExpectRebuild(GET_MEMBER_NAME_CHECKED(UCambrianaGrammar, bClosedForm), [Grammar] { Grammar->bClosedForm = false; },
-		[](const FCambrianaBuildSettings& Settings) { return !Settings.bClosedForm; });
+	ExpectRebuild(GET_MEMBER_NAME_CHECKED(UCambrianaGrammar, Surface), [Grammar] { Grammar->Surface = ECambrianaSurface::Blocks; },
+		[](const FCambrianaBuildSettings& Settings) { return Settings.Surface == ECambrianaSurface::Blocks; });
 	ExpectRebuild(GET_MEMBER_NAME_CHECKED(UCambrianaGrammar, MinThickness), [Grammar] { Grammar->MinThickness = 2.0; },
 		[](const FCambrianaBuildSettings& Settings) { return Settings.MinThickness == 2.0; });
 	ExpectRebuild(GET_MEMBER_NAME_CHECKED(UCambrianaGrammar, SizeMode), [Grammar] { Grammar->SizeMode = ECambrianaSizeMode::Step; },
@@ -608,7 +608,7 @@ bool FCambrianaGrammarAssetOwnBuildInputTest::RunTest(const FString& Parameters)
 	Grammar->Seed = 4242;
 	Grammar->SizeMode = ECambrianaSizeMode::Step;
 	Grammar->SizeValue = 12.5;
-	Grammar->bClosedForm = false;
+	Grammar->Surface = ECambrianaSurface::Blocks;
 	Grammar->Sides = 3;
 	Grammar->MinThickness = 1.5;
 
@@ -621,7 +621,7 @@ bool FCambrianaGrammarAssetOwnBuildInputTest::RunTest(const FString& Parameters)
 	TestFalse(TEXT("The grammar's thickness"), Settings.Thickness.IsSet());
 	TestTrue(TEXT("The asset's size mode"), Settings.SizeMode == ECambrianaSizeMode::Step);
 	TestEqual(TEXT("The asset's size value"), Settings.SizeValue, 12.5);
-	TestFalse(TEXT("The asset's closed form"), Settings.bClosedForm);
+	TestTrue(TEXT("The asset's surface"), Settings.Surface == ECambrianaSurface::Blocks);
 	TestEqual(TEXT("The asset's sides"), Settings.Sides, 3);
 	TestEqual(TEXT("The asset's min thickness"), Settings.MinThickness, 1.5);
 	TestFalse(TEXT("The grammar text's size wins"), Settings.bOverrideGrammarSize);

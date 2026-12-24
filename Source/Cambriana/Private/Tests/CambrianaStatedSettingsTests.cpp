@@ -11,10 +11,10 @@ namespace CambrianaStatedSettingsTests
 	{
 		const auto Number = [](const auto& Value) { return Value ? FString::Printf(TEXT("%g"), double(*Value)) : FString(TEXT("unset")); };
 		const FString Mode = Stated.SizeMode ? (*Stated.SizeMode == ECambrianaSizeMode::Fit ? TEXT("Fit") : TEXT("Step")) : TEXT("unset");
-		const FString ClosedForm = Stated.bClosedForm ? (*Stated.bClosedForm ? TEXT("tubes") : TEXT("blocks")) : TEXT("unset");
+		const FString Surface = Stated.Surface ? (*Stated.Surface == ECambrianaSurface::Tubes ? TEXT("tubes") : TEXT("blocks")) : TEXT("unset");
 		return FString::Printf(TEXT("recursion %s, angle %s, thickness %s, size %s %s, sides %s, surface %s, min thickness %s"),
 			*Number(Stated.Recursion), *Number(Stated.BasicAngle), *Number(Stated.Thickness), *Mode, *Number(Stated.SizeValue),
-			*Number(Stated.Sides), *ClosedForm, *Number(Stated.MinThickness));
+			*Number(Stated.Sides), *Surface, *Number(Stated.MinThickness));
 	}
 
 	const TCHAR* GrowRule = TEXT("axiom A\n\ngrow {\n    A -> F A\n}\n");

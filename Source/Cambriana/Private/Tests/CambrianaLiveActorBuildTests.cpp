@@ -139,20 +139,20 @@ bool FCambrianaLiveActorMinThicknessMappingTest::RunTest(const FString& Paramete
 	return true;
 }
 
-IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCambrianaLiveActorClosedFormMappingTest,
-	"Cambriana.LiveActor.Mapping.ClosedForm",
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCambrianaLiveActorSurfaceMappingTest,
+	"Cambriana.LiveActor.Mapping.Surface",
 	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::ProductFilter)
 
-bool FCambrianaLiveActorClosedFormMappingTest::RunTest(const FString& Parameters)
+bool FCambrianaLiveActorSurfaceMappingTest::RunTest(const FString& Parameters)
 {
 	FCambrianaTestWorld World;
 	ACambrianaLiveActor* Actor = SpawnFixtureActor(World.Get(), TEXT("sk.ls"));
-	TestEqual(TEXT("Closed form builds tubes"), MeshOf(Actor).VertexCount(), 672);
+	TestEqual(TEXT("Surface Tubes builds tubes"), MeshOf(Actor).VertexCount(), 672);
 
-	Actor->bClosedForm = false;
+	Actor->Surface = ECambrianaSurface::Blocks;
 	Actor->Rebuild();
-	TestTrue(TEXT("Open form builds geometry"), MeshOf(Actor).TriangleCount() > 0);
-	TestNotEqual(TEXT("Open form builds blocks, not tubes"), MeshOf(Actor).VertexCount(), 672);
+	TestTrue(TEXT("Surface Blocks builds geometry"), MeshOf(Actor).TriangleCount() > 0);
+	TestNotEqual(TEXT("Surface Blocks builds blocks, not tubes"), MeshOf(Actor).VertexCount(), 672);
 	return true;
 }
 
@@ -316,8 +316,8 @@ bool FCambrianaLiveActorTreeRebuildTest::RunTest(const FString& Parameters)
 	ExpectFastRebuild(GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, MinThickness), [Actor] { Actor->MinThickness = 0.2; });
 	ExpectFastRebuild(GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, Seed), [Actor] { Actor->Seed += 1; });
 	ExpectFastRebuild(GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, Sides), [Actor] { Actor->Sides = 12; });
-	ExpectFastRebuild(GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, bClosedForm), [Actor] { Actor->bClosedForm = false; });
-	ExpectFastRebuild(GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, bClosedForm), [Actor] { Actor->bClosedForm = true; });
+	ExpectFastRebuild(GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, Surface), [Actor] { Actor->Surface = ECambrianaSurface::Blocks; });
+	ExpectFastRebuild(GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, Surface), [Actor] { Actor->Surface = ECambrianaSurface::Tubes; });
 	ExpectFastRebuild(GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, SizeValue), [Actor] { Actor->SizeValue = 400.0; });
 	ExpectFastRebuild(GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, SizeMode), [Actor] { Actor->SizeMode = ECambrianaSizeMode::Step; });
 	ExpectFastRebuild(GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, SizeValue), [Actor] { Actor->SizeValue = 3.0; });

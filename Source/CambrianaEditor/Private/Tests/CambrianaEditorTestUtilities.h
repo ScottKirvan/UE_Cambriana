@@ -257,7 +257,7 @@ namespace Cambriana::Editor::Tests
 	inline FString DescribeSizeAndSurfacer(const UCambrianaGrammar& Grammar)
 	{
 		return FString::Printf(TEXT("size %s %g, sides %d, surface %s, min thickness %g"), Grammar.SizeMode == ECambrianaSizeMode::Fit ? TEXT("Fit") : TEXT("Step"),
-			Grammar.SizeValue, Grammar.Sides, Grammar.bClosedForm ? TEXT("tubes") : TEXT("blocks"), Grammar.MinThickness);
+			Grammar.SizeValue, Grammar.Sides, Grammar.Surface == ECambrianaSurface::Tubes ? TEXT("tubes") : TEXT("blocks"), Grammar.MinThickness);
 	}
 
 	inline FString LoadFile(const FString& Path)

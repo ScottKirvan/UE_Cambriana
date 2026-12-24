@@ -132,7 +132,7 @@ bool FCambrianaLiveActorOverridesHiddenTest::RunTest(const FString& Parameters)
 		return false;
 	}
 	const TSharedRef<IPropertyRowGenerator> Rows = MakeRows({ Actor });
-	for (const FName Override : { GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, bOverrideMinThickness), GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, bOverrideClosedForm),
+	for (const FName Override : { GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, bOverrideMinThickness), GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, bOverrideSurface),
 			 GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, bOverrideSides), GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, bOverrideSize) })
 	{
 		TestNull(FString::Printf(TEXT("%s has no row of its own"), *Override.ToString()), FindNode(Rows->GetRootTreeNodes(), Override).Get());

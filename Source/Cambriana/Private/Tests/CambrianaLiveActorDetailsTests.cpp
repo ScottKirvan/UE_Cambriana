@@ -1,3 +1,4 @@
+#include "CambrianaGrammar.h"
 #include "CambrianaLiveActor.h"
 #include "Misc/AutomationTest.h"
 
@@ -37,7 +38,7 @@ bool FCambrianaLiveActorInlineOverrideTogglesTest::RunTest(const FString& Parame
 		{ TEXT("bOverrideBasicAngle"), TEXT("BasicAngle"), { TEXT("BasicAngle") } },
 		{ TEXT("bOverrideThickness"), TEXT("Thickness"), { TEXT("Thickness") } },
 		{ TEXT("bOverrideMinThickness"), NAME_None, {} },
-		{ TEXT("bOverrideClosedForm"), NAME_None, {} },
+		{ TEXT("bOverrideSurface"), NAME_None, {} },
 		{ TEXT("bOverrideSides"), NAME_None, {} },
 		{ TEXT("bOverrideSize"), NAME_None, {} },
 	};
@@ -73,6 +74,41 @@ bool FCambrianaLiveActorInlineOverrideTogglesTest::RunTest(const FString& Parame
 		TestEqual(FString::Printf(TEXT("%s's edit condition checkbox is shown on %s"), *Toggle, *Expected.ShownOn.ToString()), Join(ShownOn),
 			Expected.ShownOn.IsNone() ? FString() : Expected.ShownOn.ToString());
 	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCambrianaSurfaceDropdownTest,
+	"Cambriana.LiveActor.Details.SurfaceIsADropdownOfTubesAndBlocksOnTheActorAndTheAsset",
+	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::ProductFilter)
+
+bool FCambrianaSurfaceDropdownTest::RunTest(const FString& Parameters)
+{
+	const auto IsShown = [](const FProperty* Property) { return Property && Property->HasAnyPropertyFlags(CPF_Edit); };
+	// SDD-unreal.md, Live actor, Blob skins: the closed form checkbox becomes a Surface dropdown; this step offers Tubes and Blocks.
+	for (const UClass* Class : { static_cast<const UClass*>(ACambrianaLiveActor::StaticClass()), static_cast<const UClass*>(UCambrianaGrammar::StaticClass()) })
+	{
+		const FString Owner = Class->GetName();
+		TestFalse(FString::Printf(TEXT("%s shows no closed form"), *Owner), IsShown(Class->FindPropertyByName(TEXT("bClosedForm"))));
+		const FEnumProperty* Surface = CastField<FEnumProperty>(Class->FindPropertyByName(TEXT("Surface")));
+		if (!TestNotNull(FString::Printf(TEXT("%s has an enum Surface property"), *Owner), Surface))
+		{
+			continue;
+		}
+		TestTrue(FString::Printf(TEXT("%s's Surface is editable"), *Owner), Surface->HasAnyPropertyFlags(CPF_Edit));
+		const UEnum* Enum = Surface->GetEnum();
+		TArray<FString> Shown;
+		for (int32 Index = 0; Index < Enum->NumEnums() - 1; ++Index)
+		{
+			if (!Enum->HasMetaData(TEXT("Hidden"), Index))
+			{
+				Shown.Add(Enum->GetDisplayNameTextByIndex(Index).ToString());
+			}
+		}
+		TestEqual(FString::Printf(TEXT("%s's Surface choices"), *Owner), FString::Join(Shown, TEXT(", ")), FString(TEXT("Tubes, Blocks")));
+	}
+	const FProperty* Override = ACambrianaLiveActor::StaticClass()->FindPropertyByName(TEXT("bOverrideSurface"));
+	TestTrue(TEXT("The live actor has a Surface override"), Override && Override->IsA<FBoolProperty>());
+	TestFalse(TEXT("The live actor shows no closed form override"), IsShown(ACambrianaLiveActor::StaticClass()->FindPropertyByName(TEXT("bOverrideClosedForm"))));
 	return true;
 }
 

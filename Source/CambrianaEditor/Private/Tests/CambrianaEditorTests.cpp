@@ -232,7 +232,7 @@ bool FCambrianaPlacedActorSettingsFromGrammarTest::RunTest(const FString& Parame
 	Grammar->SizeMode = ECambrianaSizeMode::Step;
 	Grammar->SizeValue = 10.0;
 	Grammar->Sides = 5;
-	Grammar->bClosedForm = false;
+	Grammar->Surface = ECambrianaSurface::Blocks;
 	Grammar->MinThickness = 20.0;
 
 	ACambrianaLiveActor* Actor = PlaceInCurrentLevel(Grammar);
@@ -246,7 +246,7 @@ bool FCambrianaPlacedActorSettingsFromGrammarTest::RunTest(const FString& Parame
 	TestTrue(TEXT("Size mode is the asset's"), Actor->SizeMode == ECambrianaSizeMode::Step);
 	TestEqual(TEXT("Size value is the asset's"), Actor->SizeValue, 10.0);
 	TestEqual(TEXT("Sides are the text's"), Actor->Sides, 3);
-	TestFalse(TEXT("Closed form is the asset's"), Actor->bClosedForm);
+	TestTrue(TEXT("Surface is the asset's"), Actor->Surface == ECambrianaSurface::Blocks);
 	TestEqual(TEXT("Min thickness is the asset's"), Actor->MinThickness, 20.0);
 	Actor->GetWorld()->EditorDestroyActor(Actor, false);
 	return true;

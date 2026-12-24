@@ -114,7 +114,7 @@ bool FCambrianaGrammarSettingsSaveRestoreTest::RunTest(const FString& Parameters
 	UCambrianaGrammar* Grammar = NewObject<UCambrianaGrammar>(Package, *ShortName, RF_Public | RF_Standalone);
 	Grammar->SizeMode = ECambrianaSizeMode::Step;
 	Grammar->SizeValue = 12.5;
-	Grammar->bClosedForm = false;
+	Grammar->Surface = ECambrianaSurface::Blocks;
 	Grammar->Sides = 3;
 	Grammar->MinThickness = 1.5;
 
@@ -137,7 +137,7 @@ bool FCambrianaGrammarSettingsSaveRestoreTest::RunTest(const FString& Parameters
 	{
 		TestTrue(TEXT("Size mode"), Loaded->SizeMode == ECambrianaSizeMode::Step);
 		TestEqual(TEXT("Size value"), Loaded->SizeValue, 12.5);
-		TestFalse(TEXT("Closed form"), Loaded->bClosedForm);
+		TestTrue(TEXT("Surface"), Loaded->Surface == ECambrianaSurface::Blocks);
 		TestEqual(TEXT("Sides"), Loaded->Sides, 3);
 		TestEqual(TEXT("Min thickness"), Loaded->MinThickness, 1.5);
 	}
