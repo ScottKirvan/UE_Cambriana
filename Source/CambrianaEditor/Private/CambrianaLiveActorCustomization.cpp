@@ -51,7 +51,7 @@ namespace Cambriana::Editor
 
 		const FInlineOverride InlineOverrides[] = {
 			{ GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, MinThickness), GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, bOverrideMinThickness), true },
-			{ GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, bClosedForm), GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, bOverrideClosedForm), true },
+			{ GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, Surface), GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, bOverrideSurface), true },
 			{ GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, Sides), GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, bOverrideSides), true },
 			{ GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, SizeMode), GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, bOverrideSize), true },
 			{ GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, SizeValue), GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, bOverrideSize), false },

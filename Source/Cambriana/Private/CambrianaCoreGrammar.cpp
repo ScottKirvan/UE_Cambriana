@@ -69,7 +69,7 @@ namespace Cambriana
 		}
 		if (const TOptional<double> Surface = GetSetting(CAMBRIANA_SETTING_SURFACE))
 		{
-			Stated.bClosedForm = *Surface != 0.0;
+			Stated.Surface = *Surface != 0.0 ? ECambrianaSurface::Tubes : ECambrianaSurface::Blocks;
 		}
 		Stated.MinThickness = GetSetting(CAMBRIANA_SETTING_MIN_THICKNESS);
 		return Stated;

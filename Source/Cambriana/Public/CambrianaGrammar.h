@@ -50,7 +50,7 @@ public:
 	double SizeValue = 200.0;
 
 	UPROPERTY(EditAnywhere, Category = "Surfacer")
-	bool bClosedForm = true;
+	ECambrianaSurface Surface = ECambrianaSurface::Tubes;
 
 	UPROPERTY(EditAnywhere, Category = "Surfacer", meta = (ClampMin = "3"))
 	int32 Sides = 8;

@@ -32,6 +32,16 @@ enum class ECambrianaSizeMode : uint8
 	Step,
 };
 
+/** How the build surfaces each bone. */
+UENUM()
+enum class ECambrianaSurface : uint8
+{
+	/** Wraps each bone in a tube. */
+	Tubes,
+	/** Gives each bone a box. */
+	Blocks,
+};
+
 /** Settings for one build. Unset header settings fall back to the grammar's own values; unset budgets to the core's defaults. */
 struct FCambrianaBuildSettings
 {
@@ -39,7 +49,7 @@ struct FCambrianaBuildSettings
 	TOptional<double> BasicAngle;
 	TOptional<double> Thickness;
 	double MinThickness = 0.0;
-	bool bClosedForm = true;
+	ECambrianaSurface Surface = ECambrianaSurface::Tubes;
 	int32 Sides = 8;
 	ECambrianaSizeMode SizeMode = ECambrianaSizeMode::Fit;
 	double SizeValue = 200.0;
@@ -47,7 +57,7 @@ struct FCambrianaBuildSettings
 	bool bOverrideGrammarSize = false;
 	/** Cambriana grammar text stating neither size nor step uses SizeMode and SizeValue instead of the core's default. */
 	bool bSizeForGrammarWithoutSize = false;
-	/** Cambriana grammar text uses Sides, bClosedForm and MinThickness over its own sides, surface and minthickness only when set. */
+	/** Cambriana grammar text uses Sides, Surface and MinThickness over its own sides, surface and minthickness only when set. */
 	bool bOverrideGrammarSides = false;
 	bool bOverrideGrammarSurface = false;
 	bool bOverrideGrammarMinThickness = false;
@@ -181,7 +191,7 @@ struct FCambrianaBuildReport
 	double SizeValue = 0.0;
 	/** The surfacer settings the build used. */
 	int32 Sides = 0;
-	bool bClosedForm = true;
+	ECambrianaSurface Surface = ECambrianaSurface::Tubes;
 	double MinThickness = 0.0;
 };
 
@@ -195,7 +205,7 @@ struct FCambrianaStatedSettings
 	TOptional<ECambrianaSizeMode> SizeMode;
 	TOptional<double> SizeValue;
 	TOptional<int32> Sides;
-	TOptional<bool> bClosedForm;
+	TOptional<ECambrianaSurface> Surface;
 	TOptional<double> MinThickness;
 
 	bool operator==(const FCambrianaStatedSettings&) const = default;

@@ -21,7 +21,7 @@ namespace
 		Visit(GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, SizeMode), Actor.SizeMode, Starting.SizeMode);
 		Visit(GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, SizeValue), Actor.SizeValue, Starting.SizeValue);
 		Visit(GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, MinThickness), Actor.MinThickness, Starting.MinThickness);
-		Visit(GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, bClosedForm), Actor.bClosedForm, Starting.bClosedForm);
+		Visit(GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, Surface), Actor.Surface, Starting.Surface);
 		Visit(GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, Sides), Actor.Sides, Starting.Sides);
 	}
 }
@@ -60,7 +60,7 @@ FCambrianaOverridableSettings ACambrianaLiveActor::GetStartingSettings() const
 	Starting.SizeMode = Stated.SizeMode.Get(Grammar ? Grammar->SizeMode : Default->SizeMode);
 	Starting.SizeValue = Stated.SizeValue.Get(Grammar ? Grammar->SizeValue : Default->SizeValue);
 	Starting.Sides = Stated.Sides.Get(Grammar ? Grammar->Sides : Default->Sides);
-	Starting.bClosedForm = Stated.bClosedForm.Get(Grammar ? Grammar->bClosedForm : Default->bClosedForm);
+	Starting.Surface = Stated.Surface.Get(Grammar ? Grammar->Surface : Default->Surface);
 	Starting.MinThickness = Stated.MinThickness.Get(Grammar ? Grammar->MinThickness : Default->MinThickness);
 	return Starting;
 }
@@ -132,9 +132,9 @@ bool ACambrianaLiveActor::UsesOwnValue(FName PropertyName) const
 	{
 		return bOverrideMinThickness || (bInline && !Stated.MinThickness.IsSet());
 	}
-	if (PropertyName == GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, bClosedForm))
+	if (PropertyName == GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, Surface))
 	{
-		return bOverrideClosedForm || (bInline && !Stated.bClosedForm.IsSet());
+		return bOverrideSurface || (bInline && !Stated.Surface.IsSet());
 	}
 	if (PropertyName == GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, Sides))
 	{
@@ -181,10 +181,10 @@ FCambrianaBuildInput ACambrianaLiveActor::MakeBuildInputWith(const UCambrianaGra
 		Settings.Thickness = Thickness;
 	}
 	Settings.MinThickness = InGrammar && !bOverrideMinThickness ? InGrammar->MinThickness : MinThickness;
-	Settings.bClosedForm = InGrammar && !bOverrideClosedForm ? InGrammar->bClosedForm : bClosedForm;
+	Settings.Surface = InGrammar && !bOverrideSurface ? InGrammar->Surface : Surface;
 	Settings.Sides = InGrammar && !bOverrideSides ? InGrammar->Sides : Sides;
 	Settings.bOverrideGrammarMinThickness = bOverrideMinThickness;
-	Settings.bOverrideGrammarSurface = bOverrideClosedForm;
+	Settings.bOverrideGrammarSurface = bOverrideSurface;
 	Settings.bOverrideGrammarSides = bOverrideSides;
 	const bool bAssetSize = InGrammar && !bOverrideSize;
 	Settings.SizeMode = bAssetSize ? InGrammar->SizeMode : SizeMode;
