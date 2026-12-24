@@ -128,7 +128,7 @@ namespace
 			Core.thickness = *Settings.Thickness;
 		}
 		Core.min_thickness = Settings.MinThickness;
-		Core.closed_form = Settings.bClosedForm ? 1u : 0u;
+		Core.closed_form = Settings.Surface == ECambrianaSurface::Tubes ? 1u : 0u;
 		Core.sides = static_cast<uint64_t>(FMath::Max(Settings.Sides, 0));
 		if (Format == ECambrianaGrammarFormat::Cambriana)
 		{
@@ -201,7 +201,7 @@ namespace
 			Report.SizeValue = Report.StepLength;
 		}
 		Report.Sides = Settings.bOverrideGrammarSides ? Settings.Sides : Stated.Sides.Get(Settings.Sides);
-		Report.bClosedForm = Settings.bOverrideGrammarSurface ? Settings.bClosedForm : Stated.bClosedForm.Get(Settings.bClosedForm);
+		Report.Surface = Settings.bOverrideGrammarSurface ? Settings.Surface : Stated.Surface.Get(Settings.Surface);
 		Report.MinThickness = Settings.bOverrideGrammarMinThickness ? Settings.MinThickness : Stated.MinThickness.Get(Settings.MinThickness);
 	}
 

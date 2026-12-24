@@ -15,7 +15,7 @@ void UCambrianaGrammar::StartSettingsFromGrammarText()
 	SizeMode = Stated.SizeMode.Get(Default->SizeMode);
 	SizeValue = Stated.SizeValue.Get(Default->SizeValue);
 	Sides = Stated.Sides.Get(Default->Sides);
-	bClosedForm = Stated.bClosedForm.Get(Default->bClosedForm);
+	Surface = Stated.Surface.Get(Default->Surface);
 	MinThickness = Stated.MinThickness.Get(Default->MinThickness);
 }
 

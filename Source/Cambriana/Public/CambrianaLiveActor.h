@@ -19,7 +19,7 @@ struct FCambrianaOverridableSettings
 	ECambrianaSizeMode SizeMode = ECambrianaSizeMode::Fit;
 	double SizeValue = 0.0;
 	int32 Sides = 0;
-	bool bClosedForm = false;
+	ECambrianaSurface Surface = ECambrianaSurface::Tubes;
 	double MinThickness = 0.0;
 };
 
@@ -70,11 +70,11 @@ public:
 	double MinThickness = 0.0;
 
 	UPROPERTY(EditAnywhere, Category = "Cambriana")
-	bool bOverrideClosedForm = false;
+	bool bOverrideSurface = false;
 
-	/** The closed form applies over .lsys text's surface and a grammar asset's closed form. Without either it always applies. */
+	/** The surface applies over .lsys text's surface and a grammar asset's surface. Without either it always applies. */
 	UPROPERTY(EditAnywhere, Category = "Cambriana")
-	bool bClosedForm = true;
+	ECambrianaSurface Surface = ECambrianaSurface::Tubes;
 
 	UPROPERTY(EditAnywhere, Category = "Cambriana")
 	bool bOverrideSides = false;
