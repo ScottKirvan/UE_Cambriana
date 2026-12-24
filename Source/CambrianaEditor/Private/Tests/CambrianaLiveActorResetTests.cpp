@@ -74,14 +74,14 @@ namespace CambrianaLiveActorResetTests
 
 	FString DescribeSettings(const ACambrianaLiveActor& Actor)
 	{
-		return FString::Printf(TEXT("recursion %g, angle %g, thickness %g, size %s %g, sides %d, closed %s, min thickness %g"), Actor.Recursion,
+		return FString::Printf(TEXT("recursion %g, angle %g, thickness %g, size %s %g, sides %d, surface %s, min thickness %g"), Actor.Recursion,
 			Actor.BasicAngle, Actor.Thickness, Actor.SizeMode == ECambrianaSizeMode::Fit ? TEXT("Fit") : TEXT("Step"), Actor.SizeValue, Actor.Sides,
 			Actor.Surface == ECambrianaSurface::Tubes ? TEXT("tubes") : TEXT("blocks"), Actor.MinThickness);
 	}
 
 	FString DescribeOverrides(const ACambrianaLiveActor& Actor)
 	{
-		return FString::Printf(TEXT("recursion %d, angle %d, thickness %d, size %d, sides %d, closed %d, min thickness %d"), Actor.bOverrideRecursion,
+		return FString::Printf(TEXT("recursion %d, angle %d, thickness %d, size %d, sides %d, surface %d, min thickness %d"), Actor.bOverrideRecursion,
 			Actor.bOverrideBasicAngle, Actor.bOverrideThickness, Actor.bOverrideSize, Actor.bOverrideSides, Actor.bOverrideSurface,
 			Actor.bOverrideMinThickness);
 	}
@@ -170,7 +170,7 @@ bool FCambrianaLiveActorResetFromAssetTest::RunTest(const FString& Parameters)
 	ResetEverySetting(*this, *Rows);
 
 	TestEqual(TEXT("Recursion, angle and sides are the text's; size, surface and min thickness the asset's; thickness the default"),
-		DescribeSettings(*Actor), FString(TEXT("recursion 3, angle 40, thickness 50, size Step 10, sides 3, closed no, min thickness 20")));
+		DescribeSettings(*Actor), FString(TEXT("recursion 3, angle 40, thickness 50, size Step 10, sides 3, surface blocks, min thickness 20")));
 	TestEqual(TEXT("Every override checkbox is as it was"), DescribeOverrides(*Actor), Overrides);
 	DestroyActor(Actor);
 	return true;
@@ -266,7 +266,7 @@ bool FCambrianaLiveActorResetInlineTest::RunTest(const FString& Parameters)
 	ResetEverySetting(*this, *Rows);
 
 	TestEqual(TEXT("Recursion, sides and min thickness are the text's; the rest the defaults, with the core's default size Fit 200 cm"),
-		DescribeSettings(*Actor), FString(TEXT("recursion 3, angle 25, thickness 50, size Fit 200, sides 4, closed yes, min thickness 2")));
+		DescribeSettings(*Actor), FString(TEXT("recursion 3, angle 25, thickness 50, size Fit 200, sides 4, surface tubes, min thickness 2")));
 	TestEqual(TEXT("Every override checkbox is as it was"), DescribeOverrides(*Actor), Overrides);
 	DestroyActor(Actor);
 	return true;
