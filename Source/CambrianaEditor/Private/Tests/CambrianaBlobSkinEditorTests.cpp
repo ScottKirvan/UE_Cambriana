@@ -308,4 +308,79 @@ bool FCambrianaBlobGrammarEditorPreviewTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCambrianaPolygoniserActorDetailsTest,
+	"Cambriana.Editor.BlobSkin.LiveActorDetails.PolygoniserShowsItsOverrideInlineAndIsGreyedUnlessTheBuildUsesIt",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FCambrianaPolygoniserActorDetailsTest::RunTest(const FString& Parameters)
+{
+	// SDD-unreal.md, Live actor: Polygoniser has an override like sides, greyed while the build's surface is not Blobs; with an asset
+	// and its override off the asset's polygoniser is used.
+	const FName Polygoniser = GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, Polygoniser);
+	const FName Toggle = GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, bOverridePolygoniser);
+	UCambrianaGrammar* BlobAsset = CreateGrammarWithFactory();
+	BlobAsset->GrammarText = GrowText;
+	BlobAsset->Surface = ECambrianaSurface::Blobs;
+	struct FCase
+	{
+		const TCHAR* Label;
+		UCambrianaGrammar* Grammar;
+		ECambrianaSurface Surface;
+		bool bOverride;
+		bool bEditable;
+	};
+	const FCase Cases[] = {
+		{ TEXT("inline text, surface tubes"), nullptr, ECambrianaSurface::Tubes, false, false },
+		{ TEXT("inline text, surface blobs"), nullptr, ECambrianaSurface::Blobs, false, true },
+		{ TEXT("an asset with surface blobs, override off"), BlobAsset, ECambrianaSurface::Tubes, false, false },
+		{ TEXT("an asset with surface blobs, override on"), BlobAsset, ECambrianaSurface::Tubes, true, true },
+	};
+	for (const FCase& Case : Cases)
+	{
+		ACambrianaLiveActor* Actor = SpawnLiveActor(Case.Grammar, GrowText);
+		if (!TestNotNull(TEXT("A live actor spawns"), Actor))
+		{
+			continue;
+		}
+		Actor->Surface = Case.Surface;
+		Actor->bOverridePolygoniser = Case.bOverride;
+		const TSharedRef<IPropertyRowGenerator> Rows = MakeRows({ Actor });
+		const FRow Row(*Rows, Polygoniser);
+		if (TestTrue(FString::Printf(TEXT("%s: Polygoniser has a Details row"), Case.Label), Row.bFound))
+		{
+			TestEqual(FString::Printf(TEXT("%s: Polygoniser is editable"), Case.Label), Row.IsEditable(), Case.bEditable);
+			const TArray<TSharedRef<SCheckBox>> CheckBoxes = Row.CheckBoxes();
+			if (TestEqual(FString::Printf(TEXT("%s: Polygoniser shows one checkbox left of its value"), Case.Label), CheckBoxes.Num(), 1))
+			{
+				CheckBoxes[0]->ToggleCheckedState();
+				TestEqual(FString::Printf(TEXT("%s: the checkbox toggles the override"), Case.Label), OverrideOf(*Actor, Toggle), !Case.bOverride);
+			}
+		}
+		DestroyActor(Actor);
+	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCambrianaPolygoniserAssetDetailsTest,
+	"Cambriana.Editor.BlobSkin.GrammarAssetDetails.PolygoniserIsGreyedUnlessTheAssetsBuildIsBlobs",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FCambrianaPolygoniserAssetDetailsTest::RunTest(const FString& Parameters)
+{
+	for (const ECambrianaSurface Surface : { ECambrianaSurface::Tubes, ECambrianaSurface::Blocks, ECambrianaSurface::Blobs })
+	{
+		UCambrianaGrammar* Grammar = CreateGrammarWithFactory();
+		Grammar->GrammarText = GrowText;
+		Grammar->Surface = Surface;
+		const TSharedRef<IPropertyRowGenerator> Rows = MakeRows({ Grammar });
+		const FRow Row(*Rows, GET_MEMBER_NAME_CHECKED(UCambrianaGrammar, Polygoniser));
+		const FString Label = FString::Printf(TEXT("Asset surface %d"), int32(Surface));
+		if (TestTrue(Label + TEXT(": Polygoniser has a Details row"), Row.bFound))
+		{
+			TestEqual(Label + TEXT(": Polygoniser is editable"), Row.IsEditable(), Surface == ECambrianaSurface::Blobs);
+		}
+	}
+	return true;
+}
+
 #endif
