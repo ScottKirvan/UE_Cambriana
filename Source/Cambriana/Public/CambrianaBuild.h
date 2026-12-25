@@ -40,6 +40,8 @@ enum class ECambrianaSurface : uint8
 	Tubes,
 	/** Gives each bone a box. */
 	Blocks,
+	/** Wraps the bones in one skin that melts together where they meet. */
+	Blobs,
 };
 
 /** Settings for one build. Unset header settings fall back to the grammar's own values; unset budgets to the core's defaults. */
@@ -51,6 +53,10 @@ struct FCambrianaBuildSettings
 	double MinThickness = 0.0;
 	ECambrianaSurface Surface = ECambrianaSurface::Tubes;
 	int32 Sides = 8;
+	/** The voxels across the largest dimension of the bones' reach, 8 to 1024. */
+	int32 BlobResolution = 96;
+	/** How far each bone's field reaches, as a multiple of its radius; greater than 1, at most 16. */
+	double BlobBlend = 2.0;
 	ECambrianaSizeMode SizeMode = ECambrianaSizeMode::Fit;
 	double SizeValue = 200.0;
 	/** Cambriana grammar text uses SizeMode and SizeValue only when set; otherwise its own size or step, else the core's default. */
@@ -61,6 +67,9 @@ struct FCambrianaBuildSettings
 	bool bOverrideGrammarSides = false;
 	bool bOverrideGrammarSurface = false;
 	bool bOverrideGrammarMinThickness = false;
+	/** Cambriana grammar text uses BlobResolution and BlobBlend over its own blobresolution and blobblend only when set. */
+	bool bOverrideGrammarBlobResolution = false;
+	bool bOverrideGrammarBlobBlend = false;
 	TOptional<uint64> ProductionBudget;
 	TOptional<uint64> BoneBudget;
 	TOptional<uint64> WorkBudget;
@@ -193,6 +202,8 @@ struct FCambrianaBuildReport
 	int32 Sides = 0;
 	ECambrianaSurface Surface = ECambrianaSurface::Tubes;
 	double MinThickness = 0.0;
+	int32 BlobResolution = 0;
+	double BlobBlend = 0.0;
 };
 
 /** The settings grammar text states; each is unset when the text does not state it. */
@@ -207,6 +218,8 @@ struct FCambrianaStatedSettings
 	TOptional<int32> Sides;
 	TOptional<ECambrianaSurface> Surface;
 	TOptional<double> MinThickness;
+	TOptional<int32> BlobResolution;
+	TOptional<double> BlobBlend;
 
 	bool operator==(const FCambrianaStatedSettings&) const = default;
 };
