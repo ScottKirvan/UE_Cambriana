@@ -130,6 +130,12 @@ bool FCambrianaMarchingCubesLoneBoneTest::RunTest(const FString& Parameters)
 	const FCambrianaBuildResult Second = BuildBlobs(TEXT("axiom F\n"), ECambrianaPolygoniser::MarchingCubes, 32);
 	TestTrue(TEXT("The same input builds the same vertices"), PositionsOf(First.Mesh) == PositionsOf(Second.Mesh));
 	TestTrue(TEXT("The build reports Marching Cubes"), First.Report.Polygoniser == ECambrianaPolygoniser::MarchingCubes);
+	const FCambrianaBuildResult SurfaceNets = BuildBlobs(TEXT("axiom F\n"), ECambrianaPolygoniser::SurfaceNets, 32);
+	const TArray<FCapsule> Capsules = CapsulesOf(SurfaceNets.Bones, 2.0);
+	if (TestEqual(TEXT("Surface Nets: one drawn bone"), Capsules.Num(), 1))
+	{
+		TestEqual(TEXT("Surface Nets faces out by the same rule"), CountInwardTriangles(SurfaceNets.Mesh, Capsules[0]), 0);
+	}
 	TestTrue(TEXT("Marching Cubes triangulates the field differently from Surface Nets"),
 		PositionsOf(First.Mesh) != PositionsOf(BuildBlobs(TEXT("axiom F\n"), ECambrianaPolygoniser::SurfaceNets, 32).Mesh));
 	return true;
