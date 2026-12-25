@@ -53,6 +53,8 @@ namespace Cambriana::Editor
 			{ GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, MinThickness), GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, bOverrideMinThickness), true },
 			{ GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, Surface), GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, bOverrideSurface), true },
 			{ GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, Sides), GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, bOverrideSides), true },
+			{ GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, BlobResolution), GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, bOverrideBlobResolution), true },
+			{ GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, BlobBlend), GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, bOverrideBlobBlend), true },
 			{ GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, SizeMode), GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, bOverrideSize), true },
 			{ GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, SizeValue), GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, bOverrideSize), false },
 		};

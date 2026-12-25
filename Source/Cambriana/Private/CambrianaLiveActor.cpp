@@ -24,6 +24,8 @@ namespace
 		Visit(GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, MinThickness), Actor.MinThickness, Starting.MinThickness);
 		Visit(GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, Surface), Actor.Surface, Starting.Surface);
 		Visit(GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, Sides), Actor.Sides, Starting.Sides);
+		Visit(GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, BlobResolution), Actor.BlobResolution, Starting.BlobResolution);
+		Visit(GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, BlobBlend), Actor.BlobBlend, Starting.BlobBlend);
 	}
 }
 
@@ -63,6 +65,8 @@ FCambrianaOverridableSettings ACambrianaLiveActor::GetStartingSettings() const
 	Starting.Sides = Stated.Sides.Get(Grammar ? Grammar->Sides : Default->Sides);
 	Starting.Surface = Stated.Surface.Get(Grammar ? Grammar->Surface : Default->Surface);
 	Starting.MinThickness = Stated.MinThickness.Get(Grammar ? Grammar->MinThickness : Default->MinThickness);
+	Starting.BlobResolution = Stated.BlobResolution.Get(Grammar ? Grammar->BlobResolution : Default->BlobResolution);
+	Starting.BlobBlend = Stated.BlobBlend.Get(Grammar ? Grammar->BlobBlend : Default->BlobBlend);
 	return Starting;
 }
 
@@ -141,11 +145,28 @@ bool ACambrianaLiveActor::UsesOwnValue(FName PropertyName) const
 	{
 		return bOverrideSides || (bInline && !Stated.Sides.IsSet());
 	}
+	if (PropertyName == GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, BlobResolution))
+	{
+		return GetSurfaceUsed() == ECambrianaSurface::Blobs && (bOverrideBlobResolution || (bInline && !Stated.BlobResolution.IsSet()));
+	}
+	if (PropertyName == GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, BlobBlend))
+	{
+		return GetSurfaceUsed() == ECambrianaSurface::Blobs && (bOverrideBlobBlend || (bInline && !Stated.BlobBlend.IsSet()));
+	}
 	if (PropertyName == GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, SizeMode) || PropertyName == GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, SizeValue))
 	{
 		return bOverrideSize || (bInline && Cambriana::DetectGrammarFormat(InlineGrammar) == ECambrianaGrammarFormat::Legacy);
 	}
 	return false;
+}
+
+ECambrianaSurface ACambrianaLiveActor::GetSurfaceUsed() const
+{
+	if (bOverrideSurface)
+	{
+		return Surface;
+	}
+	return GetStatedSettings().Surface.Get(Grammar ? Grammar->Surface : Surface);
 }
 
 FCambrianaBuildInput ACambrianaLiveActor::MakeBuildInput() const
@@ -187,6 +208,10 @@ FCambrianaBuildInput ACambrianaLiveActor::MakeBuildInputWith(const UCambrianaGra
 	Settings.bOverrideGrammarMinThickness = bOverrideMinThickness;
 	Settings.bOverrideGrammarSurface = bOverrideSurface;
 	Settings.bOverrideGrammarSides = bOverrideSides;
+	Settings.BlobResolution = InGrammar && !bOverrideBlobResolution ? InGrammar->BlobResolution : BlobResolution;
+	Settings.BlobBlend = InGrammar && !bOverrideBlobBlend ? InGrammar->BlobBlend : BlobBlend;
+	Settings.bOverrideGrammarBlobResolution = bOverrideBlobResolution;
+	Settings.bOverrideGrammarBlobBlend = bOverrideBlobBlend;
 	const bool bAssetSize = InGrammar && !bOverrideSize;
 	Settings.SizeMode = bAssetSize ? InGrammar->SizeMode : SizeMode;
 	Settings.SizeValue = bAssetSize ? InGrammar->SizeValue : SizeValue;

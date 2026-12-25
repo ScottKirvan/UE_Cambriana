@@ -81,6 +81,9 @@ public:
 	/** Sets each size and surfacer setting to the grammar text's, or the default where the text states none. */
 	void StartSettingsFromGrammarText();
 
+	/** The surface the asset's own build uses: the grammar text's when it states one, else the asset's. */
+	ECambrianaSurface GetSurfaceUsed() const;
+
 	DECLARE_MULTICAST_DELEGATE_OneParam(FOnGrammarChanged, const UCambrianaGrammar*);
 
 	/** Broadcast after any grammar asset changes. */
@@ -96,4 +99,10 @@ public:
 	virtual void PostEditChangeProperty(FPropertyChangedEvent& PropertyChangedEvent) override;
 	virtual void PostEditUndo() override;
 #endif
+
+private:
+	// Details asks for the surface used every frame; reading it parses the text through the core.
+	// Invariant: StatedSettings == Cambriana::ReadStatedSettings(StatedSettingsText), true initially for empty text.
+	mutable FString StatedSettingsText;
+	mutable FCambrianaStatedSettings StatedSettings;
 };

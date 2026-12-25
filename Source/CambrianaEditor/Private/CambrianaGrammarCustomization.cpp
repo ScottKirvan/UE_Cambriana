@@ -9,6 +9,7 @@
 #include "PropertyHandle.h"
 #include "ScopedTransaction.h"
 #include "Widgets/Input/SNumericEntryBox.h"
+#include "Widgets/Layout/SBox.h"
 #include "Widgets/Text/STextBlock.h"
 
 #define LOCTEXT_NAMESPACE "CambrianaGrammarCustomization"
@@ -67,6 +68,45 @@ namespace
 		Edit(Grammar.ParameterValues);
 		FPropertyChangedEvent Event(Property, EPropertyChangeType::ValueSet);
 		Grammar.PostEditChangeProperty(Event);
+	}
+
+	/** Greys each blob setting while no grammar shown builds blobs, keeping its default name and value widgets. */
+	void GreyBlobSettingsUnlessBlobs(IDetailLayoutBuilder& DetailBuilder)
+	{
+		for (const FName Name : { GET_MEMBER_NAME_CHECKED(UCambrianaGrammar, BlobResolution), GET_MEMBER_NAME_CHECKED(UCambrianaGrammar, BlobBlend) })
+		{
+			const TSharedRef<IPropertyHandle> Handle = DetailBuilder.GetProperty(Name);
+			IDetailPropertyRow* Row = DetailBuilder.EditDefaultProperty(Handle);
+			if (!Row)
+			{
+				continue;
+			}
+			const TAttribute<bool> Applies = TAttribute<bool>::CreateLambda([Handle]
+			{
+				TArray<UObject*> Objects;
+				Handle->GetOuterObjects(Objects);
+				return Objects.ContainsByPredicate([](const UObject* Object)
+				{
+					const UCambrianaGrammar* Grammar = Cast<UCambrianaGrammar>(Object);
+					return Grammar && Grammar->GetSurfaceUsed() == ECambrianaSurface::Blobs;
+				});
+			});
+			TSharedPtr<SWidget> NameWidget;
+			TSharedPtr<SWidget> ValueWidget;
+			FDetailWidgetRow Defaults;
+			Row->GetDefaultWidgets(NameWidget, ValueWidget, Defaults);
+			Row->CustomWidget()
+				.NameContent()
+				[
+					SNew(SBox).IsEnabled(Applies)[NameWidget.ToSharedRef()]
+				]
+				.ValueContent()
+				.MinDesiredWidth(Defaults.ValueWidget.MinWidth)
+				.MaxDesiredWidth(Defaults.ValueWidget.MaxWidth)
+				[
+					SNew(SBox).IsEnabled(Applies)[ValueWidget.ToSharedRef()]
+				];
+		}
 	}
 
 	/** As the Static Mesh Editor's Details (FStaticMeshDetails::CustomizeDetails): the import data's rows, without its class picker. */
@@ -139,6 +179,7 @@ void FCambrianaGrammarCustomization::CustomizeDetails(const TSharedPtr<IDetailLa
 void FCambrianaGrammarCustomization::CustomizeDetails(IDetailLayoutBuilder& DetailBuilder)
 {
 	Cambriana::Editor::CustomizeSeedRow(DetailBuilder, GET_MEMBER_NAME_CHECKED(UCambrianaGrammar, Seed), UCambrianaGrammar::StaticClass());
+	GreyBlobSettingsUnlessBlobs(DetailBuilder);
 	AddParameterRows(DetailBuilder);
 	AddImportSettings(DetailBuilder);
 }

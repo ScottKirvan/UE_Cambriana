@@ -131,8 +131,11 @@ public:
 	bool IsAtStartingValue(FName PropertyName) const;
 	void ResetToStartingValue(FName PropertyName);
 
-	/** Whether the build uses the actor's own value of an overridable setting: its override is on, or neither the grammar text nor a grammar asset gives the setting. */
+	/** Whether the build uses the actor's own value of an overridable setting: its override is on, or neither the grammar text nor a grammar asset gives the setting; blob settings only while the build's surface is Blobs. */
 	bool UsesOwnValue(FName PropertyName) const;
+
+	/** The surface the build uses: the actor's when its override is on, else the grammar text's when it states one, else the grammar asset's, else the actor's. */
+	ECambrianaSurface GetSurfaceUsed() const;
 
 	FCambrianaBuildInput MakeBuildInput() const;
 
