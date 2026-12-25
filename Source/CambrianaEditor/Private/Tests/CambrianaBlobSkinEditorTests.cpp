@@ -301,6 +301,9 @@ bool FCambrianaBlobGrammarEditorPreviewTest::RunTest(const FString& Parameters)
 	Tubes->Surface = ECambrianaSurface::Tubes;
 	TestNotEqual(TEXT("The blob skin is not the tubes"), PreviewVertexCount(*Toolkit),
 		Cambriana::BuildMesh(ACambrianaLiveActor::MakeBuildInputFor(*Tubes)).Mesh.VertexCount());
+	Tubes->Surface = ECambrianaSurface::Blocks;
+	TestNotEqual(TEXT("The blob skin is not the blocks"), PreviewVertexCount(*Toolkit),
+		Cambriana::BuildMesh(ACambrianaLiveActor::MakeBuildInputFor(*Tubes)).Mesh.VertexCount());
 	CloseGrammarEditor(Grammar);
 	return true;
 }
