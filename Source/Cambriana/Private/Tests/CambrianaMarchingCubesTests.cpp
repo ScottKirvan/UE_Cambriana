@@ -129,6 +129,9 @@ bool FCambrianaMarchingCubesLoneBoneTest::RunTest(const FString& Parameters)
 	const FCambrianaBuildResult First = BuildBlobs(TEXT("axiom F\n"), ECambrianaPolygoniser::MarchingCubes, 32);
 	const FCambrianaBuildResult Second = BuildBlobs(TEXT("axiom F\n"), ECambrianaPolygoniser::MarchingCubes, 32);
 	TestTrue(TEXT("The same input builds the same vertices"), PositionsOf(First.Mesh) == PositionsOf(Second.Mesh));
+	TestTrue(TEXT("The build reports Marching Cubes"), First.Report.Polygoniser == ECambrianaPolygoniser::MarchingCubes);
+	TestTrue(TEXT("Marching Cubes triangulates the field differently from Surface Nets"),
+		PositionsOf(First.Mesh) != PositionsOf(BuildBlobs(TEXT("axiom F\n"), ECambrianaPolygoniser::SurfaceNets, 32).Mesh));
 	return true;
 }
 
