@@ -48,6 +48,13 @@ enum {
     CAMBRIANA_RESULT_VERTEX_BUDGET_REACHED = 32
 };
 
+/* An external polygoniser's build holds everything but the skin; the caller polygonises the result's blob field on its
+   grid and hands the triangles back with cambriana_result_set_blob_skin. */
+enum {
+    CAMBRIANA_POLYGONISER_SURFACE_NETS = 0,
+    CAMBRIANA_POLYGONISER_EXTERNAL = 1
+};
+
 enum {
     CAMBRIANA_SIZE_FIT = 0,
     CAMBRIANA_SIZE_STEP = 1
@@ -106,6 +113,18 @@ typedef struct cambriana_build_settings {
     uint32_t caps;
     uint64_t sides;
     uint64_t vertex_budget;
+    /* Blob skins (UE_Cambriana SDD-surfacing, Blob skins): blobs nonzero selects the blob skin whatever closed_form says;
+       blob_resolution is the voxels across the largest dimension of the bones' reach, 8 to 1024 (init: 96); blob_blend
+       is finite and greater than 1 (init: 2). A struct ending before blobs builds tubes or blocks. Invalid blob settings
+       with blobs nonzero return CAMBRIANA_ERROR_INVALID_ARGUMENT. */
+    uint32_t blobs;
+    uint32_t blob_resolution;
+    double blob_blend;
+    /* The polygoniser of a blob skin: CAMBRIANA_POLYGONISER_SURFACE_NETS (init) or CAMBRIANA_POLYGONISER_EXTERNAL. Any
+       other value with blobs nonzero returns CAMBRIANA_ERROR_INVALID_ARGUMENT. A struct ending before it uses Surface
+       Nets. */
+    uint32_t blob_polygoniser;
+    uint32_t reserved;
 } cambriana_build_settings;
 
 /* Versioned by struct_size like the settings: later versions only append fields. */
@@ -197,13 +216,16 @@ typedef struct cambriana_result cambriana_result;
 
 /* For cambriana_build_grammar: the grammar's own seed and size or step apply unless these are set. A grammar
    stating neither takes them from the settings regardless. cambriana_build_legacy ignores them. The same holds for
-   sides, surface (closed_form) and minthickness (min_thickness). */
+   sides, surface (closed_form and blobs), minthickness (min_thickness), blobresolution (blob_resolution) and blobblend
+   (blob_blend). */
 enum {
     CAMBRIANA_OVERRIDE_SEED = 8,
     CAMBRIANA_OVERRIDE_SIZE = 16,
     CAMBRIANA_OVERRIDE_SIDES = 32,
     CAMBRIANA_OVERRIDE_SURFACE = 64,
-    CAMBRIANA_OVERRIDE_MIN_THICKNESS = 128
+    CAMBRIANA_OVERRIDE_MIN_THICKNESS = 128,
+    CAMBRIANA_OVERRIDE_BLOB_RESOLUTION = 256,
+    CAMBRIANA_OVERRIDE_BLOB_BLEND = 512
 };
 
 enum {
@@ -252,9 +274,11 @@ enum {
     CAMBRIANA_SETTING_SEED = 5,
     CAMBRIANA_SETTING_BONE_BUDGET = 6,
     CAMBRIANA_SETTING_SIDES = 7,
-    /* 1 for surface tubes, 0 for surface blocks, as closed_form. */
+    /* 1 for surface tubes, 0 for surface blocks, as closed_form; 2 for surface blobs. */
     CAMBRIANA_SETTING_SURFACE = 8,
-    CAMBRIANA_SETTING_MIN_THICKNESS = 9
+    CAMBRIANA_SETTING_MIN_THICKNESS = 9,
+    CAMBRIANA_SETTING_BLOB_RESOLUTION = 10,
+    CAMBRIANA_SETTING_BLOB_BLEND = 11
 };
 
 enum {
@@ -441,6 +465,50 @@ CAMBRIANA_API cambriana_status cambriana_build_grammar_model_stepped(const cambr
                                                                      const cambriana_environment* environment,
                                                                      cambriana_cancel* cancel,
                                                                      cambriana_result** result);
+
+/* Blob field of bone capsules (UE_Cambriana SDD-surfacing, Bone capsules). Each drawn bone of radius r > 0 adds
+   (1 - d^2 / (blend r)^2)^3 where d, its distance from the point, is under blend r, and 0 elsewhere; the field is the
+   sum, in bone order. The skin is where the field equals the threshold (1 - 1 / blend^2)^3, inside where it is above.
+   Bone indices are those of the array the field was made from. */
+typedef struct cambriana_blob_field cambriana_blob_field;
+
+/* blend must be finite and greater than 1. The field copies what it needs from bones. */
+CAMBRIANA_API cambriana_status cambriana_blob_field_create(const cambriana_bone* bones, uint64_t bone_count,
+                                                           double blend, cambriana_blob_field** field);
+CAMBRIANA_API void cambriana_blob_field_destroy(cambriana_blob_field* field);
+/* Both are safe to call from many threads at once on one field. A null field reads 0. */
+CAMBRIANA_API double cambriana_blob_field_threshold(const cambriana_blob_field* field);
+CAMBRIANA_API double cambriana_blob_field_value(const cambriana_blob_field* field, double x, double y, double z);
+
+/* The grid a blob skin is polygonised on: voxel_counts[axis] voxels of edge voxel_size from origin, covering every point
+   the field is above threshold with a voxel of padding on each side. Versioned by struct_size like the settings. */
+typedef struct cambriana_blob_grid {
+    uint32_t struct_size;
+    uint32_t reserved;
+    cambriana_vec3 origin;
+    double voxel_size;
+    uint64_t voxel_counts[3];
+    double threshold;
+} cambriana_blob_grid;
+
+/* The blob field and grid of a result built with CAMBRIANA_POLYGONISER_EXTERNAL; the field is null and the grid call
+   returns CAMBRIANA_ERROR_INVALID_ARGUMENT for any other result, including one with errors or cancelled. The field
+   stays valid until the result is destroyed and is read with cambriana_blob_field_value from any number of threads.
+   The caller sets grid->struct_size; fields beyond it are not written. */
+CAMBRIANA_API const cambriana_blob_field* cambriana_result_blob_field(const cambriana_result* result);
+CAMBRIANA_API cambriana_status cambriana_result_blob_grid(const cambriana_result* result, cambriana_blob_grid* grid);
+
+/* Hands an external polygoniser's skin to its result, once: position_count vertices and index_count / 3 triangles of
+   three vertex indices each, front faces as cambriana_triangle's. The result then holds the surface a Surface Nets
+   build of the same triangles would: each vertex weighted, given channels and its triangles a material ID by the Surface
+   Nets rules, polygons and data channel values after. The vertex budget keeps the first vertices that fit and the
+   triangles of only those, adds no polygons and is reported in the summary; cancellation is reported there too and
+   leaves no surface. Indices out of range, an index count not a multiple of 3, a position not finite, vertices with no
+   bones to skin them to, a second call, or a result without an external skin return CAMBRIANA_ERROR_INVALID_ARGUMENT
+   and change nothing. */
+CAMBRIANA_API cambriana_status cambriana_result_set_blob_skin(cambriana_result* result, const cambriana_vec3* positions,
+                                                              uint64_t position_count, const uint64_t* indices,
+                                                              uint64_t index_count, cambriana_cancel* cancel);
 
 #ifdef __cplusplus
 }
