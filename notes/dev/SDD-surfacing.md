@@ -55,7 +55,7 @@ no per-module strength or falloff.
   nothing.
 - The surface is where the field equals `T = (1 - 1 / blend²)³`, so a lone bone's skin is
   the capsule of its own radius. Inside is field above `T`.
-- `blend`: the blob blend setting, `blobblend`, greater than 1, default 2. Larger values melt
+- `blend`: the blob blend setting, `blobblend`, greater than 1 and at most 16, default 2. Larger values melt
   neighbouring bones together further.
 - Resolution: the blob resolution setting, `blobresolution`, a whole number 8 to 1024, default
   96: the number of voxels across the largest dimension of the bounding box of every bone's
@@ -79,7 +79,7 @@ no per-module strength or falloff.
 
 | Choice | Where | Method |
 |---|---|---|
-| Surface Nets (default) | Core | Surface nets written for Cambriana: one vertex per voxel the surface crosses, placed at the mean of the field's edge crossings in that voxel, one quad per crossed voxel edge split into two triangles |
+| Surface Nets (default) | Core | Surface nets written for Cambriana: one vertex per stretch of surface in each voxel the surface crosses (one, except where a voxel face's corners alternate inside and outside; neighbouring voxels resolve such a face the same way, core SDD-core), placed at the mean of its edge crossings, one quad per crossed voxel edge split into two triangles |
 | Marching Cubes | Plugin runtime module | `UE::Geometry::FMarchingCubes` (GeometryCore) over the core's field, on the core's grid |
 
 - Both polygonise the same field on the same grid, so switching changes only the triangulation.
