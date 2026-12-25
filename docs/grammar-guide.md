@@ -254,7 +254,7 @@ grow {
 
 ## Settings
 
-Settings are a keyword and a number, or a word for `surface`. A calculation isn't allowed here. Any setting can be left out. If `seed`, `size`/`step`, `sides`, `surface` or `minthickness` are left out, they will come from the Unreal asset or actor.
+Settings are a keyword and a number, or a word for `surface`. A calculation isn't allowed here. Any setting can be left out. If `seed`, `size`/`step`, `sides`, `surface`, `minthickness`, `blobresolution` or `blobblend` are left out, they will come from the Unreal asset or actor.
 
 ```text
 generations 3.5
@@ -277,7 +277,18 @@ minthickness  0.5cm
 axiom F [ + F ] F
 ```
 
-In Unreal, a value you state for `size`/`step`, `sides`, `surface` or `minthickness` wins over the grammar asset's and the actor's, unless the actor's override for that setting is on.
+`surface blobs` wraps all the bones in one smooth skin instead, like clay. Each bone gives off a soft field around it, and where bones are close their fields add up and melt together. `blobblend` sets how far each bone's field reaches, as a multiple of its radius: just above 1 keeps bones apart as rounded capsules, 2 (the default) melts close bones together, and larger values, up to 16, melt them into one rounder mass. `blobresolution` sets how fine the skin is: the number of steps across the form's largest dimension, from 8 to 1024, 96 by default. Higher values show more detail but take longer and make more triangles. `sides` makes no difference to a blob skin.
+
+```text
+surface         blobs
+blobblend       3
+blobresolution  128
+axiom F [ + F ] [ - F ] F
+```
+
+A blob skin bends smoothly where bones meet: each point of the skin follows the bones near it, in proportion to how much each adds to the field there.
+
+In Unreal, a value you state for `size`/`step`, `sides`, `surface`, `minthickness`, `blobresolution` or `blobblend` wins over the grammar asset's and the actor's, unless the actor's override for that setting is on. How a blob skin is turned into triangles, the polygoniser, is chosen in Unreal, not in the text.
 
 ## Parameters
 
@@ -585,7 +596,7 @@ axiom F
 
 > **Error** line 1, column 6: invalid number.
 
-A `surface` word that isn't `tubes` or `blocks`.
+A `surface` word that isn't `tubes`, `blocks` or `blobs`.
 
 ```text
 surface round
@@ -718,8 +729,10 @@ These names and single letters can't be used for your own words in `draw` rules,
 | `seed` | Whole number, 0 to 4294967295 | From Unreal |
 | `bonebudget` | Whole number, 0 or more; the build uses the lower of this and its own limit | The build's limit |
 | `sides` | Whole number, 3 or more | From Unreal |
-| `surface` | `tubes` or `blocks` | From Unreal |
+| `surface` | `tubes`, `blocks` or `blobs` | From Unreal |
 | `minthickness` | 0 or more, optional `cm` directly after | From Unreal |
+| `blobresolution` | Whole number, 8 to 1024 | From Unreal |
+| `blobblend` | Above 1, at most 16 | From Unreal |
 
 ### Parameter tiers
 

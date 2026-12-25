@@ -26,8 +26,11 @@ The actor's settings are in the **Cambriana** category of its Details panel.
 | **Basic Angle** | The turning angle in degrees; overrides the text's `angle` |
 | **Thickness** | Bone thickness as a percentage of bone length; overrides the text's `thickness` |
 | **Min Thickness** | Keeps every bone at least this many centimetres thick |
-| **Surface** | Tubes wraps each bone in a tube; Blocks gives each bone a box |
+| **Surface** | Tubes wraps each bone in a tube; Blocks gives each bone a box; Blobs wraps all the bones in one skin that melts together where bones are close |
 | **Sides** | The number of sides of each tube, 3 or more |
+| **Blob Resolution** | Blobs: how fine the skin is, as the number of voxels across the largest dimension of the bones' reach, 8 to 1024 |
+| **Blob Blend** | Blobs: how far each bone's field reaches, as a multiple of its radius, above 1 and up to 16 (1.01 or more in Details) |
+| **Polygoniser** | Blobs: how the skin is turned into triangles, Surface Nets or Marching Cubes |
 | **Size Mode** | Fit scales the whole form so its largest dimension is **Size Value**; Step makes one bone **Size Value** long |
 | **Size Value** | The target size in Fit mode, the step length in Step mode, in centimetres |
 
@@ -39,7 +42,7 @@ Inline `.ls` text is not converted; it builds as legacy text. The actor detects 
 
 Each setting from **Recursion** to **Size Mode** has an override checkbox on its row, off by default. With the override on, the actor's own value wins over the grammar text and the grammar asset. The checkbox on **Size Mode** also covers **Size Value**.
 
-A value is greyed while the build does not use it, and editable while it does. Turning an override off leaves the actor's value as it is: the build takes the setting from elsewhere, and turning the override back on builds with the kept value again.
+A value is greyed while the build does not use it, and editable while it does. **Blob Resolution**, **Blob Blend** and **Polygoniser** are used only while the build's surface is Blobs, so they stay greyed otherwise, even with their override on. Turning an override off leaves the actor's value as it is: the build takes the setting from elsewhere, and turning the override back on builds with the kept value again.
 
 ### Where each setting comes from
 
@@ -48,12 +51,13 @@ Each setting is taken from the first of these that gives it:
 | Setting | 1 | 2 | 3 | 4 |
 |---|---|---|---|---|
 | **Recursion**, **Basic Angle**, **Thickness** | The actor, override on | The grammar text (`generations`, `angle`, `thickness`, or the `.ls` header) | The default | |
-| **Min Thickness**, **Surface**, **Sides** | The actor, override on | The `.lsys` text (`minthickness`, `surface`, `sides`) | The grammar asset | The actor's own value, for inline text |
+| **Min Thickness**, **Surface**, **Sides**, **Blob Resolution**, **Blob Blend** | The actor, override on | The `.lsys` text (`minthickness`, `surface`, `sides`, `blobresolution`, `blobblend`) | The grammar asset | The actor's own value, for inline text |
+| **Polygoniser** | The actor, override on | The grammar asset | The actor's own value, for inline text | |
 | **Size Mode**, **Size Value** | The actor, override on | The `.lsys` text (`size` or `step`) | The grammar asset | For inline text: the default size for `.lsys`, the actor's own value for `.ls` |
 
-The defaults are recursion 4, basic angle 25, thickness 50, min thickness 0 cm, surface Tubes, 8 sides, and Fit at 200 cm.
+The defaults are recursion 4, basic angle 25, thickness 50, min thickness 0 cm, surface Tubes, 8 sides, blob resolution 96, blob blend 2, polygoniser Surface Nets, and Fit at 200 cm.
 
-So, with inline text, **Min Thickness**, **Surface** and **Sides** are editable without their override when the text does not state them, and **Size Mode** and **Size Value** are editable without their override for legacy `.ls` text.
+So, with inline text, **Min Thickness**, **Surface**, **Sides**, **Blob Resolution** and **Blob Blend** are editable without their override when the text does not state them, **Polygoniser** is editable without its override (the three blob settings only while the surface is Blobs), and **Size Mode** and **Size Value** are editable without their override for legacy `.ls` text.
 
 ### Resetting a setting
 
