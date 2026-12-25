@@ -78,13 +78,13 @@ bool FCambrianaLiveActorInlineOverrideTogglesTest::RunTest(const FString& Parame
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCambrianaSurfaceDropdownTest,
-	"Cambriana.LiveActor.Details.SurfaceIsADropdownOfTubesAndBlocksOnTheActorAndTheAsset",
+	"Cambriana.LiveActor.Details.SurfaceIsADropdownOfTubesBlocksAndBlobsOnTheActorAndTheAsset",
 	EAutomationTestFlags_ApplicationContextMask | EAutomationTestFlags::ProductFilter)
 
 bool FCambrianaSurfaceDropdownTest::RunTest(const FString& Parameters)
 {
 	const auto IsShown = [](const FProperty* Property) { return Property && Property->HasAnyPropertyFlags(CPF_Edit); };
-	// SDD-unreal.md, Live actor, Blob skins: the closed form checkbox becomes a Surface dropdown; this step offers Tubes and Blocks.
+	// SDD-unreal.md, Live actor, Blob skins: the closed form checkbox becomes a Surface dropdown (Tubes, Blocks, Blobs).
 	for (const UClass* Class : { static_cast<const UClass*>(ACambrianaLiveActor::StaticClass()), static_cast<const UClass*>(UCambrianaGrammar::StaticClass()) })
 	{
 		const FString Owner = Class->GetName();
@@ -104,7 +104,7 @@ bool FCambrianaSurfaceDropdownTest::RunTest(const FString& Parameters)
 				Shown.Add(Enum->GetDisplayNameTextByIndex(Index).ToString());
 			}
 		}
-		TestEqual(FString::Printf(TEXT("%s's Surface choices"), *Owner), FString::Join(Shown, TEXT(", ")), FString(TEXT("Tubes, Blocks")));
+		TestEqual(FString::Printf(TEXT("%s's Surface choices"), *Owner), FString::Join(Shown, TEXT(", ")), FString(TEXT("Tubes, Blocks, Blobs")));
 	}
 	const FProperty* Override = ACambrianaLiveActor::StaticClass()->FindPropertyByName(TEXT("bOverrideSurface"));
 	TestTrue(TEXT("The live actor has a Surface override"), Override && Override->IsA<FBoolProperty>());
