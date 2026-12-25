@@ -433,8 +433,9 @@ Standalone asset editor, opened from the grammar asset.
   the actor's override, else the asset, else Surface Nets.
 - `[Proposed — unconfirmed]` Blob Resolution's Details range is 8 to 1024 and Blob Blend's 1.01 to 16
   (`ClampMin`, `ClampMax`); a value the text or code gives outside them reaches the core clamped to 8 to
-  1024 and to greater than 1, at most 16. On the grammar asset the blob settings are greyed unless the
-  asset's own build's surface (the text's, else the asset's) is Blobs.
+  1024 and to greater than 1, at most 16. On the grammar asset the blob settings and the polygoniser are
+  greyed unless the asset's own build's surface (the text's, else the asset's) is Blobs. The
+  live actor's polygoniser starts from, and resets to, the asset's, else Surface Nets.
 - `[Proposed — unconfirmed]` A live actor that references a grammar asset builds with the
   asset's stored parameter values. Inline text builds with the text's values.
 - Properties: recursion, basic angle, thickness, min thickness, seed, surface, sides,

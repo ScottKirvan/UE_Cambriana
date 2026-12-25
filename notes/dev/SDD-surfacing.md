@@ -89,6 +89,14 @@ no per-module strength or falloff.
 - For Marching Cubes the core builds everything but the skin, and the plugin hands the
   triangles back to the core, which gives their vertices weights, channels and material IDs by
   the same rules as Surface Nets.
+- `[Proposed — unconfirmed]` The plugin's Marching Cubes visits, as Surface Nets does, only
+  voxels within reach of a bone: bricks of 8³ voxels whose centre is within the bone's reach
+  plus half the brick's diagonal and one voxel of its segment, each bone's reach `blend × r`
+  with `blend` recovered from the grid's threshold. It subclasses `FMarchingCubes` to visit
+  those bricks in parallel, since `Generate` visits every voxel of the box and
+  `GenerateContinuation` only voxels joined to a seed by the surface. Its triangles are
+  reversed (`bReverseOrientation`) to Unreal's front faces, and its vertices are ordered by
+  position and its triangles by vertex, so the same input gives the same mesh.
 
 ## UVs
 

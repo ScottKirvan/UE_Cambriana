@@ -26,6 +26,7 @@ namespace
 		Visit(GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, Sides), Actor.Sides, Starting.Sides);
 		Visit(GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, BlobResolution), Actor.BlobResolution, Starting.BlobResolution);
 		Visit(GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, BlobBlend), Actor.BlobBlend, Starting.BlobBlend);
+		Visit(GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, Polygoniser), Actor.Polygoniser, Starting.Polygoniser);
 	}
 }
 
@@ -67,6 +68,7 @@ FCambrianaOverridableSettings ACambrianaLiveActor::GetStartingSettings() const
 	Starting.MinThickness = Stated.MinThickness.Get(Grammar ? Grammar->MinThickness : Default->MinThickness);
 	Starting.BlobResolution = Stated.BlobResolution.Get(Grammar ? Grammar->BlobResolution : Default->BlobResolution);
 	Starting.BlobBlend = Stated.BlobBlend.Get(Grammar ? Grammar->BlobBlend : Default->BlobBlend);
+	Starting.Polygoniser = Grammar ? Grammar->Polygoniser : Default->Polygoniser;
 	return Starting;
 }
 
@@ -153,6 +155,10 @@ bool ACambrianaLiveActor::UsesOwnValue(FName PropertyName) const
 	{
 		return GetSurfaceUsed() == ECambrianaSurface::Blobs && (bOverrideBlobBlend || (bInline && !Stated.BlobBlend.IsSet()));
 	}
+	if (PropertyName == GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, Polygoniser))
+	{
+		return GetSurfaceUsed() == ECambrianaSurface::Blobs && (bOverridePolygoniser || bInline);
+	}
 	if (PropertyName == GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, SizeMode) || PropertyName == GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, SizeValue))
 	{
 		return bOverrideSize || (bInline && Cambriana::DetectGrammarFormat(InlineGrammar) == ECambrianaGrammarFormat::Legacy);
@@ -212,6 +218,7 @@ FCambrianaBuildInput ACambrianaLiveActor::MakeBuildInputWith(const UCambrianaGra
 	Settings.BlobBlend = InGrammar && !bOverrideBlobBlend ? InGrammar->BlobBlend : BlobBlend;
 	Settings.bOverrideGrammarBlobResolution = bOverrideBlobResolution;
 	Settings.bOverrideGrammarBlobBlend = bOverrideBlobBlend;
+	Settings.Polygoniser = InGrammar && !bOverridePolygoniser ? InGrammar->Polygoniser : Polygoniser;
 	const bool bAssetSize = InGrammar && !bOverrideSize;
 	Settings.SizeMode = bAssetSize ? InGrammar->SizeMode : SizeMode;
 	Settings.SizeValue = bAssetSize ? InGrammar->SizeValue : SizeValue;

@@ -73,7 +73,8 @@ namespace
 	/** Greys each blob setting while no grammar shown builds blobs, keeping its default name and value widgets. */
 	void GreyBlobSettingsUnlessBlobs(IDetailLayoutBuilder& DetailBuilder)
 	{
-		for (const FName Name : { GET_MEMBER_NAME_CHECKED(UCambrianaGrammar, BlobResolution), GET_MEMBER_NAME_CHECKED(UCambrianaGrammar, BlobBlend) })
+		for (const FName Name : { GET_MEMBER_NAME_CHECKED(UCambrianaGrammar, BlobResolution), GET_MEMBER_NAME_CHECKED(UCambrianaGrammar, BlobBlend),
+				 GET_MEMBER_NAME_CHECKED(UCambrianaGrammar, Polygoniser) })
 		{
 			const TSharedRef<IPropertyHandle> Handle = DetailBuilder.GetProperty(Name);
 			IDetailPropertyRow* Row = DetailBuilder.EditDefaultProperty(Handle);

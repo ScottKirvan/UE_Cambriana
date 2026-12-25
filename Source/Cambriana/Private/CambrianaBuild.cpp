@@ -5,6 +5,7 @@
 #include "CambrianaCoreGrammar.h"
 #include "CambrianaCoreLoader.h"
 #include "CambrianaGrammarFormat.h"
+#include "CambrianaMarchingCubes.h"
 #include "CambrianaModule.h"
 #include "DynamicMesh/DynamicMeshAttributeSet.h"
 #include "DynamicMesh/MeshNormals.h"
@@ -100,6 +101,7 @@ namespace
 		FCoreResult& operator=(const FCoreResult&) = delete;
 
 		const cambriana_result* Get() const { return Result; }
+		cambriana_result* GetMutable() const { return Result; }
 
 	private:
 		cambriana_result* Result;
@@ -140,6 +142,7 @@ namespace
 		Core.blobs = Settings.Surface == ECambrianaSurface::Blobs ? 1u : 0u;
 		Core.blob_resolution = static_cast<uint32_t>(FMath::Clamp(Settings.BlobResolution, MinBlobResolution, MaxBlobResolution));
 		Core.blob_blend = FMath::Clamp(Settings.BlobBlend, MinBlobBlend, MaxBlobBlend);
+		Core.blob_polygoniser = Settings.Polygoniser == ECambrianaPolygoniser::MarchingCubes ? CAMBRIANA_POLYGONISER_EXTERNAL : CAMBRIANA_POLYGONISER_SURFACE_NETS;
 		if (Format == ECambrianaGrammarFormat::Cambriana)
 		{
 			Core.overrides |= CAMBRIANA_OVERRIDE_SEED;
@@ -217,6 +220,7 @@ namespace
 		Report.MinThickness = Settings.bOverrideGrammarMinThickness ? Settings.MinThickness : Stated.MinThickness.Get(Settings.MinThickness);
 		Report.BlobResolution = Settings.bOverrideGrammarBlobResolution ? int32(Core.blob_resolution) : Stated.BlobResolution.Get(int32(Core.blob_resolution));
 		Report.BlobBlend = Settings.bOverrideGrammarBlobBlend ? Core.blob_blend : Stated.BlobBlend.Get(Core.blob_blend);
+		Report.Polygoniser = Settings.Polygoniser;
 	}
 
 	/** A legacy build with no production budget parses the header and stops before rewriting. */
@@ -307,6 +311,59 @@ namespace
 			Bone.Radius = Core.radius;
 			Bone.Kind = ToBoneKind(Core.kind);
 			Bone.bChainBreakBefore = Core.chain_break_before != 0;
+		}
+	}
+
+	/**
+	 * A result built with the external polygoniser holds everything but its blob skin: Marching Cubes polygonises its field on its grid,
+	 * within reach of its bones' capsules, and hands the triangles back for the core to weight and give channels and materials.
+	 */
+	void AddMarchingCubesSkin(cambriana_result* Result)
+	{
+		const cambriana_blob_field* Field = cambriana_result_blob_field(Result);
+		cambriana_blob_grid CoreGrid{};
+		CoreGrid.struct_size = sizeof(CoreGrid);
+		if (!Field || cambriana_result_blob_grid(Result, &CoreGrid) != CAMBRIANA_OK)
+		{
+			return;
+		}
+		Cambriana::FBlobGrid Grid;
+		Grid.Origin = FVector3d(CoreGrid.origin.x, CoreGrid.origin.y, CoreGrid.origin.z);
+		Grid.VoxelSize = CoreGrid.voxel_size;
+		Grid.Threshold = CoreGrid.threshold;
+		for (int32 Axis = 0; Axis < 3; ++Axis)
+		{
+			Grid.Counts[Axis] = CoreGrid.voxel_counts[Axis];
+		}
+		// SDD-surfacing.md, Bone capsules: the threshold is (1 - 1 / blend²)³ and each bone of radius r reaches blend × r.
+		const double Blend = 1.0 / FMath::Sqrt(1.0 - FMath::Pow(CoreGrid.threshold, 1.0 / 3.0));
+		TArray<Cambriana::FBlobReach> Reaches;
+		for (const cambriana_bone& Bone : CoreArray(&cambriana_result_bones, Result))
+		{
+			if (Bone.radius > 0.0 && FMath::IsFinite(Bone.radius))
+			{
+				Reaches.Add({ ToVector(Bone.start), ToVector(Bone.end), Blend * Bone.radius });
+			}
+		}
+		const Cambriana::FBlobSkinTriangles Skin = Cambriana::PolygoniseByMarchingCubes(
+			[Field](const FVector3d& Point) { return cambriana_blob_field_value(Field, Point.X, Point.Y, Point.Z); }, Grid, Reaches);
+		TArray<cambriana_vec3> Positions;
+		Positions.Reserve(Skin.Positions.Num());
+		for (const FVector3d& Position : Skin.Positions)
+		{
+			Positions.Add({ Position.X, Position.Y, Position.Z });
+		}
+		TArray<uint64_t> Indices;
+		Indices.Reserve(Skin.Triangles.Num() * 3);
+		for (const UE::Geometry::FIndex3i& Triangle : Skin.Triangles)
+		{
+			Indices.Append({ uint64_t(Triangle.A), uint64_t(Triangle.B), uint64_t(Triangle.C) });
+		}
+		const cambriana_status Status = cambriana_result_set_blob_skin(Result, Positions.GetData(), uint64_t(Positions.Num()), Indices.GetData(),
+			uint64_t(Indices.Num()), nullptr);
+		if (Status != CAMBRIANA_OK && !Positions.IsEmpty())
+		{
+			UE_LOG(LogCambriana, Error, TEXT("CambrianaCore refused the Marching Cubes blob skin with status %d"), Status);
 		}
 	}
 
@@ -597,6 +654,7 @@ namespace Cambriana
 			return Out;
 		}
 
+		AddMarchingCubesSkin(Result.GetMutable());
 		ReadReport(Result.Get(), Out.Report);
 		ReadSettingsUsed(Model.GetStatedSettings(), Input.Settings, Settings, Out.Report);
 		LogBuildReport(Out.Report);
