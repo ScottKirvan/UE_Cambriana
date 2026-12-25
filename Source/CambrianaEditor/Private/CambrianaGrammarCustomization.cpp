@@ -70,11 +70,10 @@ namespace
 		Grammar.PostEditChangeProperty(Event);
 	}
 
-	/** Greys each blob setting while no grammar shown builds blobs, keeping its default name and value widgets. */
-	void GreyBlobSettingsUnlessBlobs(IDetailLayoutBuilder& DetailBuilder)
+	/** Greys each named setting while no grammar shown builds a surface that uses it, keeping its default name and value widgets. */
+	void GreySettingsUnlessSurfaceUsesThem(IDetailLayoutBuilder& DetailBuilder, std::initializer_list<FName> Names, TFunction<bool(ECambrianaSurface)> UsesSurface)
 	{
-		for (const FName Name : { GET_MEMBER_NAME_CHECKED(UCambrianaGrammar, BlobResolution), GET_MEMBER_NAME_CHECKED(UCambrianaGrammar, BlobBlend),
-				 GET_MEMBER_NAME_CHECKED(UCambrianaGrammar, Polygoniser) })
+		for (const FName Name : Names)
 		{
 			const TSharedRef<IPropertyHandle> Handle = DetailBuilder.GetProperty(Name);
 			IDetailPropertyRow* Row = DetailBuilder.EditDefaultProperty(Handle);
@@ -86,10 +85,10 @@ namespace
 			{
 				TArray<UObject*> Objects;
 				Handle->GetOuterObjects(Objects);
-				return Objects.ContainsByPredicate([](const UObject* Object)
+				return Objects.ContainsByPredicate([UsesSurface](const UObject* Object)
 				{
 					const UCambrianaGrammar* Grammar = Cast<UCambrianaGrammar>(Object);
-					return Grammar && Grammar->GetSurfaceUsed() == ECambrianaSurface::Blobs;
+					return Grammar && UsesSurface(Grammar->GetSurfaceUsed());
 				});
 			});
 			TSharedPtr<SWidget> NameWidget;
@@ -180,7 +179,11 @@ void FCambrianaGrammarCustomization::CustomizeDetails(const TSharedPtr<IDetailLa
 void FCambrianaGrammarCustomization::CustomizeDetails(IDetailLayoutBuilder& DetailBuilder)
 {
 	Cambriana::Editor::CustomizeSeedRow(DetailBuilder, GET_MEMBER_NAME_CHECKED(UCambrianaGrammar, Seed), UCambrianaGrammar::StaticClass());
-	GreyBlobSettingsUnlessBlobs(DetailBuilder);
+	GreySettingsUnlessSurfaceUsesThem(DetailBuilder,
+		{ GET_MEMBER_NAME_CHECKED(UCambrianaGrammar, BlobResolution), GET_MEMBER_NAME_CHECKED(UCambrianaGrammar, BlobBlend), GET_MEMBER_NAME_CHECKED(UCambrianaGrammar, Polygoniser) },
+		[](ECambrianaSurface Surface) { return Surface == ECambrianaSurface::Blobs; });
+	GreySettingsUnlessSurfaceUsesThem(DetailBuilder, { GET_MEMBER_NAME_CHECKED(UCambrianaGrammar, Sides) },
+		[](ECambrianaSurface Surface) { return Surface == ECambrianaSurface::Tubes; });
 	AddParameterRows(DetailBuilder);
 	AddImportSettings(DetailBuilder);
 }

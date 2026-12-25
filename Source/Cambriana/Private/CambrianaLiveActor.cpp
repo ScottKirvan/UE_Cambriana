@@ -145,7 +145,7 @@ bool ACambrianaLiveActor::UsesOwnValue(FName PropertyName) const
 	}
 	if (PropertyName == GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, Sides))
 	{
-		return bOverrideSides || (bInline && !Stated.Sides.IsSet());
+		return GetSurfaceUsed() == ECambrianaSurface::Tubes && (bOverrideSides || (bInline && !Stated.Sides.IsSet()));
 	}
 	if (PropertyName == GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, BlobResolution))
 	{

@@ -436,6 +436,10 @@ Standalone asset editor, opened from the grammar asset.
   1024 and to greater than 1, at most 16. On the grammar asset the blob settings and the polygoniser are
   greyed unless the asset's own build's surface (the text's, else the asset's) is Blobs. The
   live actor's polygoniser starts from, and resets to, the asset's, else Surface Nets.
+- `[Proposed — unconfirmed]` Sides has no effect on blocks or blobs (grammar-spec.md), so on the grammar asset it is greyed
+  unless the asset's own build's surface is Tubes, and on the live actor `UsesOwnValue` is false for it while the build's
+  surface (`GetSurfaceUsed`) is not Tubes, even with its override on; its override checkbox stays editable. The value still
+  reaches the core.
 - `[Proposed — unconfirmed]` A live actor that references a grammar asset builds with the
   asset's stored parameter values. Inline text builds with the text's values.
 - Properties: recursion, basic angle, thickness, min thickness, seed, surface, sides,
