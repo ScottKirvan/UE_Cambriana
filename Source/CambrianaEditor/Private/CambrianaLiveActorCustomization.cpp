@@ -55,6 +55,7 @@ namespace Cambriana::Editor
 			{ GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, Sides), GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, bOverrideSides), true },
 			{ GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, BlobResolution), GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, bOverrideBlobResolution), true },
 			{ GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, BlobBlend), GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, bOverrideBlobBlend), true },
+			{ GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, Polygoniser), GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, bOverridePolygoniser), true },
 			{ GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, SizeMode), GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, bOverrideSize), true },
 			{ GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, SizeValue), GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, bOverrideSize), false },
 		};
