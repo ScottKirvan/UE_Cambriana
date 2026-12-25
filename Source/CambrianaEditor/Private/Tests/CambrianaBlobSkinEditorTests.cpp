@@ -383,4 +383,86 @@ bool FCambrianaPolygoniserAssetDetailsTest::RunTest(const FString& Parameters)
 	return true;
 }
 
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCambrianaSidesActorDetailsTest,
+	"Cambriana.Editor.BlobSkin.LiveActorDetails.SidesIsGreyedUnlessTheBuildsSurfaceIsTubes",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FCambrianaSidesActorDetailsTest::RunTest(const FString& Parameters)
+{
+	// grammar-spec.md: sides has no effect on blocks or blobs, so Sides is greyed while the build's surface is not Tubes;
+	// its override checkbox stays editable.
+	const FName Sides = GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, Sides);
+	const FName Toggle = GET_MEMBER_NAME_CHECKED(ACambrianaLiveActor, bOverrideSides);
+	struct FCase
+	{
+		const TCHAR* Label;
+		const TCHAR* InlineText;
+		ECambrianaSurface Surface;
+		bool bEditable;
+	};
+	const FCase Cases[] = {
+		{ TEXT("inline text, surface tubes"), GrowText, ECambrianaSurface::Tubes, true },
+		{ TEXT("inline text, surface blocks"), GrowText, ECambrianaSurface::Blocks, false },
+		{ TEXT("inline text, surface blobs"), GrowText, ECambrianaSurface::Blobs, false },
+		{ TEXT("inline text stating surface blobs"), GrowBlobsText, ECambrianaSurface::Tubes, false },
+	};
+	for (const FCase& Case : Cases)
+	{
+		ACambrianaLiveActor* Actor = SpawnLiveActor(nullptr, Case.InlineText);
+		if (!TestNotNull(TEXT("A live actor spawns"), Actor))
+		{
+			continue;
+		}
+		Actor->Surface = Case.Surface;
+		const TSharedRef<IPropertyRowGenerator> Rows = MakeRows({ Actor });
+		const FRow Row(*Rows, Sides);
+		if (TestTrue(FString::Printf(TEXT("%s: Sides has a Details row"), Case.Label), Row.bFound))
+		{
+			TestEqual(FString::Printf(TEXT("%s: Sides is editable"), Case.Label), Row.IsEditable(), Case.bEditable);
+			const TArray<TSharedRef<SCheckBox>> CheckBoxes = Row.CheckBoxes();
+			if (TestEqual(FString::Printf(TEXT("%s: Sides shows one checkbox"), Case.Label), CheckBoxes.Num(), 1))
+			{
+				CheckBoxes[0]->ToggleCheckedState();
+				TestTrue(FString::Printf(TEXT("%s: the checkbox turns the override on"), Case.Label), OverrideOf(*Actor, Toggle));
+			}
+		}
+		DestroyActor(Actor);
+	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCambrianaSidesAssetDetailsTest,
+	"Cambriana.Editor.BlobSkin.GrammarAssetDetails.SidesIsGreyedUnlessTheAssetsBuildIsTubes",
+	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
+
+bool FCambrianaSidesAssetDetailsTest::RunTest(const FString& Parameters)
+{
+	struct FCase
+	{
+		const TCHAR* Label;
+		const TCHAR* Text;
+		ECambrianaSurface Surface;
+		bool bEditable;
+	};
+	const FCase Cases[] = {
+		{ TEXT("asset surface tubes"), GrowText, ECambrianaSurface::Tubes, true },
+		{ TEXT("asset surface blocks"), GrowText, ECambrianaSurface::Blocks, false },
+		{ TEXT("asset surface blobs"), GrowText, ECambrianaSurface::Blobs, false },
+		{ TEXT("asset surface tubes, text stating surface blobs"), GrowBlobsText, ECambrianaSurface::Tubes, false },
+	};
+	for (const FCase& Case : Cases)
+	{
+		UCambrianaGrammar* Grammar = CreateGrammarWithFactory();
+		Grammar->GrammarText = Case.Text;
+		Grammar->Surface = Case.Surface;
+		const TSharedRef<IPropertyRowGenerator> Rows = MakeRows({ Grammar });
+		const FRow Row(*Rows, GET_MEMBER_NAME_CHECKED(UCambrianaGrammar, Sides));
+		if (TestTrue(FString::Printf(TEXT("%s: Sides has a Details row"), Case.Label), Row.bFound))
+		{
+			TestEqual(FString::Printf(TEXT("%s: Sides is editable"), Case.Label), Row.IsEditable(), Case.bEditable);
+		}
+	}
+	return true;
+}
+
 #endif
