@@ -115,7 +115,7 @@ typedef struct cambriana_build_settings {
     uint64_t vertex_budget;
     /* Blob skins (UE_Cambriana SDD-surfacing, Blob skins): blobs nonzero selects the blob skin whatever closed_form says;
        blob_resolution is the voxels across the largest dimension of the bones' reach, 8 to 1024 (init: 96); blob_blend
-       is finite and greater than 1 (init: 2). A struct ending before blobs builds tubes or blocks. Invalid blob settings
+       is greater than 1 and at most 16 (init: 2). A struct ending before blobs builds tubes or blocks. Invalid blob settings
        with blobs nonzero return CAMBRIANA_ERROR_INVALID_ARGUMENT. */
     uint32_t blobs;
     uint32_t blob_resolution;
@@ -472,7 +472,7 @@ CAMBRIANA_API cambriana_status cambriana_build_grammar_model_stepped(const cambr
    Bone indices are those of the array the field was made from. */
 typedef struct cambriana_blob_field cambriana_blob_field;
 
-/* blend must be finite and greater than 1. The field copies what it needs from bones. */
+/* blend must be greater than 1 and at most 16. The field copies what it needs from bones. */
 CAMBRIANA_API cambriana_status cambriana_blob_field_create(const cambriana_bone* bones, uint64_t bone_count,
                                                            double blend, cambriana_blob_field** field);
 CAMBRIANA_API void cambriana_blob_field_destroy(cambriana_blob_field* field);
