@@ -8,6 +8,7 @@
 #include "Components/DynamicMeshComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/SkeletalMesh.h"
+#include "GPUSkinVertexFactory.h"
 #include "Misc/AutomationTest.h"
 #include "Rendering/SkeletalMeshModel.h"
 
@@ -32,12 +33,25 @@ namespace CambrianaBlobBakeTests
 		Grammar.BlobBlend = Blend;
 	}
 
-	/** SDD-rigging.md, Skinning, and ATS-28: a vertex keeps its strongest 12 influences, renormalised to sum to 1. */
-	TMap<int32, double> StrongestTwelveRenormalised(TConstArrayView<FCambrianaInfluence> Influences)
+	/**
+	 * The influences a baked vertex keeps (SDD-rigging.md, Skinning): the strongest 12, then the strongest the skeletal mesh build
+	 * keeps, 8 (EXTRA_BONE_INFLUENCES) unless the platform uses unlimited bone influences, and no more than the asset's or project's
+	 * bone influence limit (MeshUtilities.cpp, the skeletal mesh build's influence count).
+	 */
+	int32 BakedInfluenceLimit(const USkeletalMesh& Mesh)
+	{
+		const FSkeletalMeshLODInfo* Lod = Mesh.GetLODInfo(0);
+		const int32 AssetLimit = FGPUBaseSkinVertexFactory::GetBoneInfluenceLimitForAsset(Lod ? Lod->BuildSettings.BoneInfluenceLimit : 0);
+		const int32 Limit = FMath::Min(MAX_TOTAL_INFLUENCES, AssetLimit);
+		return Limit > EXTRA_BONE_INFLUENCES && !FGPUBaseSkinVertexFactory::UseUnlimitedBoneInfluences(Limit, nullptr) ? EXTRA_BONE_INFLUENCES : Limit;
+	}
+
+	/** ATS-28: a vertex keeps its strongest influences, up to Limit, renormalised to sum to 1. */
+	TMap<int32, double> StrongestRenormalised(TConstArrayView<FCambrianaInfluence> Influences, int32 Limit)
 	{
 		TArray<FCambrianaInfluence> Sorted(Influences.GetData(), Influences.Num());
 		Sorted.StableSort([](const FCambrianaInfluence& A, const FCambrianaInfluence& B) { return A.Weight > B.Weight; });
-		Sorted.SetNum(FMath::Min(Sorted.Num(), 12));
+		Sorted.SetNum(FMath::Min(Sorted.Num(), Limit));
 		double Total = 0.0;
 		for (const FCambrianaInfluence& Influence : Sorted)
 		{
@@ -92,13 +106,13 @@ bool FCambrianaBlobBakeBindPoseTest::RunTest(const FString& Parameters)
 }
 
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FCambrianaBlobBakeWeightsTest,
-	"Cambriana.Editor.BlobSkin.Bake.ABakedBlobSkinsVerticesAreBoundToSeveralBonesTheirStrongestTwelveRenormalised",
+	"Cambriana.Editor.BlobSkin.Bake.ABakedBlobSkinsVerticesAreBoundToSeveralBonesTheirStrongestRenormalisedToTheEnginesLimit",
 	EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter)
 
 bool FCambrianaBlobBakeWeightsTest::RunTest(const FString& Parameters)
 {
-	// ATS-28: vertices are bound to several bones, the strongest 12 kept and renormalised. A blend of 6 reaches far enough along sk's
-	// chains for vertices near its root to have more than 12 influences.
+	// ATS-28: vertices are bound to several bones, the strongest kept and renormalised. A blend of 6 reaches far enough along sk's
+	// chains for vertices near its root to have more influences than the skeletal mesh build keeps by default.
 	constexpr double WeightTolerance = 0.002;
 	for (const ECambrianaPolygoniser Polygoniser : { ECambrianaPolygoniser::SurfaceNets, ECambrianaPolygoniser::MarchingCubes })
 	{
@@ -113,7 +127,6 @@ bool FCambrianaBlobBakeWeightsTest::RunTest(const FString& Parameters)
 			VertexAt.Add(FVector3f(Result.Mesh.GetVertex(Vid)), Vid);
 			MostInfluences = FMath::Max(MostInfluences, Result.VertexInfluences.IsValidIndex(Vid) ? Result.VertexInfluences[Vid].Num() : 0);
 		}
-		TestTrue(FString::Printf(TEXT("%s: some vertex of the build has more than 12 influences (%d)"), *Label, MostInfluences), MostInfluences > 12);
 		if (!TestTrue(Label + TEXT(": the blob skin bakes"), Fixture.BakeSkeletal().Status == ECambrianaBakeStatus::Baked))
 		{
 			continue;
@@ -124,6 +137,9 @@ bool FCambrianaBlobBakeWeightsTest::RunTest(const FString& Parameters)
 		{
 			continue;
 		}
+		const int32 Limit = BakedInfluenceLimit(*Mesh);
+		TestTrue(FString::Printf(TEXT("%s: some vertex of the build has more influences (%d) than a baked vertex keeps (%d)"), *Label, MostInfluences, Limit),
+			MostInfluences > Limit);
 		int32 Vertices = 0;
 		int32 Unmatched = 0;
 		int32 SeveralBones = 0;
@@ -154,9 +170,9 @@ bool FCambrianaBlobBakeWeightsTest::RunTest(const FString& Parameters)
 					}
 				}
 				SeveralBones += Baked.Num() > 1 ? 1 : 0;
-				TooMany += Baked.Num() > 12 ? 1 : 0;
+				TooMany += Baked.Num() > Limit ? 1 : 0;
 				NotSummingToOne += FMath::IsNearlyEqual(Sum, 1.0, WeightTolerance) ? 0 : 1;
-				const TMap<int32, double> Expected = StrongestTwelveRenormalised(Result.VertexInfluences[*Vid]);
+				const TMap<int32, double> Expected = StrongestRenormalised(Result.VertexInfluences[*Vid], Limit);
 				bool bWrong = false;
 				for (const TPair<int32, double>& Pair : Expected)
 				{
@@ -172,9 +188,9 @@ bool FCambrianaBlobBakeWeightsTest::RunTest(const FString& Parameters)
 		TestTrue(Label + TEXT(": the baked mesh has vertices"), Vertices > 0);
 		TestEqual(Label + TEXT(": baked vertices not at a vertex of the build"), Unmatched, 0);
 		TestTrue(FString::Printf(TEXT("%s: baked vertices are bound to several bones (%d of %d)"), *Label, SeveralBones, Vertices), SeveralBones > 0);
-		TestEqual(Label + TEXT(": baked vertices bound to more than 12 bones"), TooMany, 0);
+		TestEqual(Label + TEXT(": baked vertices bound to more bones than the limit"), TooMany, 0);
 		TestEqual(Label + TEXT(": baked vertices whose weights do not sum to 1"), NotSummingToOne, 0);
-		TestEqual(Label + TEXT(": baked vertices whose weights are not their strongest 12 influences renormalised"), WrongWeights, 0);
+		TestEqual(Label + TEXT(": baked vertices whose weights are not their strongest influences renormalised"), WrongWeights, 0);
 	}
 	return true;
 }
