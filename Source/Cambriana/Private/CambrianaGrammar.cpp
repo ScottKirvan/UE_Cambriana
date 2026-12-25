@@ -18,6 +18,18 @@ void UCambrianaGrammar::StartSettingsFromGrammarText()
 	Sides = Stated.Sides.Get(Default->Sides);
 	Surface = Stated.Surface.Get(Default->Surface);
 	MinThickness = Stated.MinThickness.Get(Default->MinThickness);
+	BlobResolution = Stated.BlobResolution.Get(Default->BlobResolution);
+	BlobBlend = Stated.BlobBlend.Get(Default->BlobBlend);
+}
+
+ECambrianaSurface UCambrianaGrammar::GetSurfaceUsed() const
+{
+	if (!GrammarText.Equals(StatedSettingsText, ESearchCase::CaseSensitive))
+	{
+		StatedSettings = Cambriana::ReadStatedSettings(GrammarText);
+		StatedSettingsText = GrammarText;
+	}
+	return StatedSettings.Surface.Get(Surface);
 }
 
 void UCambrianaGrammar::PostInitProperties()

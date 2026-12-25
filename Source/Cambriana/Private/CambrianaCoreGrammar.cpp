@@ -14,6 +14,16 @@ namespace
 		default: return ECambrianaParameterTier::None;
 		}
 	}
+
+	/** CAMBRIANA_SETTING_SURFACE: 1 for tubes, 0 for blocks, 2 for blobs. */
+	ECambrianaSurface ToSurface(double Value)
+	{
+		if (Value == 2.0)
+		{
+			return ECambrianaSurface::Blobs;
+		}
+		return Value != 0.0 ? ECambrianaSurface::Tubes : ECambrianaSurface::Blocks;
+	}
 }
 
 namespace Cambriana
@@ -69,9 +79,14 @@ namespace Cambriana
 		}
 		if (const TOptional<double> Surface = GetSetting(CAMBRIANA_SETTING_SURFACE))
 		{
-			Stated.Surface = *Surface != 0.0 ? ECambrianaSurface::Tubes : ECambrianaSurface::Blocks;
+			Stated.Surface = ToSurface(*Surface);
 		}
 		Stated.MinThickness = GetSetting(CAMBRIANA_SETTING_MIN_THICKNESS);
+		if (const TOptional<double> Resolution = GetSetting(CAMBRIANA_SETTING_BLOB_RESOLUTION))
+		{
+			Stated.BlobResolution = FMath::RoundToInt32(*Resolution);
+		}
+		Stated.BlobBlend = GetSetting(CAMBRIANA_SETTING_BLOB_BLEND);
 		return Stated;
 	}
 

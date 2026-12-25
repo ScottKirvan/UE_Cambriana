@@ -11,12 +11,19 @@
 
 #include <cambriana/cambriana.h>
 
+#include <cmath>
+
 using UE::Geometry::FDynamicMesh3;
 using UE::Geometry::FIndex3i;
 
 namespace
 {
 	constexpr double NormalSplitAngleDegrees = 60.0;
+	constexpr int32 MinBlobResolution = 8;
+	constexpr int32 MaxBlobResolution = 1024;
+	// The core takes a blob blend greater than 1 and at most 16.
+	const double MinBlobBlend = std::nextafter(1.0, 2.0);
+	constexpr double MaxBlobBlend = 16.0;
 
 	ECambrianaDiagnosticCode ToDiagnosticCode(int32 Code)
 	{
@@ -130,6 +137,9 @@ namespace
 		Core.min_thickness = Settings.MinThickness;
 		Core.closed_form = Settings.Surface == ECambrianaSurface::Tubes ? 1u : 0u;
 		Core.sides = static_cast<uint64_t>(FMath::Max(Settings.Sides, 0));
+		Core.blobs = Settings.Surface == ECambrianaSurface::Blobs ? 1u : 0u;
+		Core.blob_resolution = static_cast<uint32_t>(FMath::Clamp(Settings.BlobResolution, MinBlobResolution, MaxBlobResolution));
+		Core.blob_blend = FMath::Clamp(Settings.BlobBlend, MinBlobBlend, MaxBlobBlend);
 		if (Format == ECambrianaGrammarFormat::Cambriana)
 		{
 			Core.overrides |= CAMBRIANA_OVERRIDE_SEED;
@@ -138,6 +148,8 @@ namespace
 				{ Settings.bOverrideGrammarSides, CAMBRIANA_OVERRIDE_SIDES },
 				{ Settings.bOverrideGrammarSurface, CAMBRIANA_OVERRIDE_SURFACE },
 				{ Settings.bOverrideGrammarMinThickness, CAMBRIANA_OVERRIDE_MIN_THICKNESS },
+				{ Settings.bOverrideGrammarBlobResolution, CAMBRIANA_OVERRIDE_BLOB_RESOLUTION },
+				{ Settings.bOverrideGrammarBlobBlend, CAMBRIANA_OVERRIDE_BLOB_BLEND },
 			};
 			for (const TPair<bool, uint64_t>& Override : Overrides)
 			{
@@ -203,6 +215,8 @@ namespace
 		Report.Sides = Settings.bOverrideGrammarSides ? Settings.Sides : Stated.Sides.Get(Settings.Sides);
 		Report.Surface = Settings.bOverrideGrammarSurface ? Settings.Surface : Stated.Surface.Get(Settings.Surface);
 		Report.MinThickness = Settings.bOverrideGrammarMinThickness ? Settings.MinThickness : Stated.MinThickness.Get(Settings.MinThickness);
+		Report.BlobResolution = Settings.bOverrideGrammarBlobResolution ? int32(Core.blob_resolution) : Stated.BlobResolution.Get(int32(Core.blob_resolution));
+		Report.BlobBlend = Settings.bOverrideGrammarBlobBlend ? Core.blob_blend : Stated.BlobBlend.Get(Core.blob_blend);
 	}
 
 	/** A legacy build with no production budget parses the header and stops before rewriting. */
