@@ -81,7 +81,7 @@ namespace
 			{
 				continue;
 			}
-			const TAttribute<bool> Applies = TAttribute<bool>::CreateLambda([Handle]
+			const TAttribute<bool> Applies = TAttribute<bool>::CreateLambda([Handle, UsesSurface]
 			{
 				TArray<UObject*> Objects;
 				Handle->GetOuterObjects(Objects);
