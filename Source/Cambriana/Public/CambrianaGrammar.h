@@ -62,6 +62,14 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Surfacer", meta = (ClampMin = "0", Units = "Centimeters"))
 	double MinThickness = 0.0;
 
+	/** Blobs: the voxels across the largest dimension of the bones' reach. Used for .lsys text only when it states no blobresolution. */
+	UPROPERTY(EditAnywhere, Category = "Surfacer", meta = (ClampMin = "8", ClampMax = "1024"))
+	int32 BlobResolution = 96;
+
+	/** Blobs: how far each bone's field reaches, as a multiple of its radius; larger values melt neighbouring bones together further. Used for .lsys text only when it states no blobblend. */
+	UPROPERTY(EditAnywhere, Category = "Surfacer", meta = (ClampMin = "1.01", ClampMax = "16"))
+	double BlobBlend = 2.0;
+
 	UPROPERTY(EditAnywhere, Category = "Bake", meta = (ShowOnlyInnerProperties))
 	FCambrianaBakeSettings Bake;
 

@@ -21,6 +21,8 @@ struct FCambrianaOverridableSettings
 	int32 Sides = 0;
 	ECambrianaSurface Surface = ECambrianaSurface::Tubes;
 	double MinThickness = 0.0;
+	int32 BlobResolution = 0;
+	double BlobBlend = 0.0;
 };
 
 /** Dynamic-mesh actor that rebuilds its mesh from a grammar whenever its inputs change. */
@@ -89,6 +91,20 @@ public:
 	/** The sides apply over .lsys text's sides and a grammar asset's sides. Without either they always apply. */
 	UPROPERTY(EditAnywhere, Category = "Cambriana", meta = (ClampMin = "3"))
 	int32 Sides = 8;
+
+	UPROPERTY(EditAnywhere, Category = "Cambriana")
+	bool bOverrideBlobResolution = false;
+
+	/** Blobs: the voxels across the largest dimension of the bones' reach. Applies over .lsys text's blobresolution and a grammar asset's blob resolution. Without either it always applies. */
+	UPROPERTY(EditAnywhere, Category = "Cambriana", meta = (ClampMin = "8", ClampMax = "1024"))
+	int32 BlobResolution = 96;
+
+	UPROPERTY(EditAnywhere, Category = "Cambriana")
+	bool bOverrideBlobBlend = false;
+
+	/** Blobs: how far each bone's field reaches, as a multiple of its radius. Applies over .lsys text's blobblend and a grammar asset's blob blend. Without either it always applies. */
+	UPROPERTY(EditAnywhere, Category = "Cambriana", meta = (ClampMin = "1.01", ClampMax = "16"))
+	double BlobBlend = 2.0;
 
 	UPROPERTY(EditAnywhere, Category = "Cambriana")
 	bool bOverrideSize = false;
