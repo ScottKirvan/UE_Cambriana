@@ -83,7 +83,7 @@ A live actor has a seed of its own; see [Seed](./live-actor#seed).
 
 A value the `.lsys` text states wins over the asset's: the asset's **Size Mode** and **Size Value** apply only when the text states neither `size` nor `step`, and **Sides**, **Surface**, **Min Thickness**, **Blob Resolution** and **Blob Blend** apply only when the text does not state `sides`, `surface`, `minthickness`, `blobresolution` or `blobblend`. **Polygoniser** always applies. A live actor's override, when it is on, wins over both.
 
-**Blob Resolution**, **Blob Blend** and **Polygoniser** are greyed unless the asset builds a blob skin: its text states `surface blobs`, or states no surface and **Surface** is Blobs. In Details, **Blob Blend** takes values from 1.01. See [Where each setting comes from](./live-actor#where-each-setting-comes-from).
+**Blob Resolution**, **Blob Blend** and **Polygoniser** are greyed unless the asset builds a blob skin: its text states `surface blobs`, or states no surface and **Surface** is Blobs. In Details, **Blob Blend** takes values from 1.01. **Sides** is greyed unless the asset builds tubes, as a block or blob skin has no sides. See [Where each setting comes from](./live-actor#where-each-setting-comes-from).
 
 The asset's settings start from the text when the asset is created or imported. Editing the text later, or reimporting, leaves them as they are.
 

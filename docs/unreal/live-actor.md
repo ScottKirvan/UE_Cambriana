@@ -42,7 +42,7 @@ Inline `.ls` text is not converted; it builds as legacy text. The actor detects 
 
 Each setting from **Recursion** to **Size Mode** has an override checkbox on its row, off by default. With the override on, the actor's own value wins over the grammar text and the grammar asset. The checkbox on **Size Mode** also covers **Size Value**.
 
-A value is greyed while the build does not use it, and editable while it does. **Blob Resolution**, **Blob Blend** and **Polygoniser** are used only while the build's surface is Blobs, so they stay greyed otherwise, even with their override on. Turning an override off leaves the actor's value as it is: the build takes the setting from elsewhere, and turning the override back on builds with the kept value again.
+A value is greyed while the build does not use it, and editable while it does. **Blob Resolution**, **Blob Blend** and **Polygoniser** are used only while the build's surface is Blobs, so they stay greyed otherwise, even with their override on. **Sides** is used only while the build's surface is Tubes, so it is greyed for Blocks and Blobs, even with its override on; its checkbox stays editable. Turning an override off leaves the actor's value as it is: the build takes the setting from elsewhere, and turning the override back on builds with the kept value again.
 
 ### Where each setting comes from
 
