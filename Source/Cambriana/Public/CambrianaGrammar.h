@@ -70,6 +70,10 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Surfacer", meta = (ClampMin = "1.01", ClampMax = "16"))
 	double BlobBlend = 2.0;
 
+	/** Blobs: how the bones' field becomes triangles. Used by live actors without a polygoniser override. */
+	UPROPERTY(EditAnywhere, Category = "Surfacer")
+	ECambrianaPolygoniser Polygoniser = ECambrianaPolygoniser::SurfaceNets;
+
 	UPROPERTY(EditAnywhere, Category = "Bake", meta = (ShowOnlyInnerProperties))
 	FCambrianaBakeSettings Bake;
 

@@ -44,6 +44,16 @@ enum class ECambrianaSurface : uint8
 	Blobs,
 };
 
+/** How a blob skin's field becomes triangles. */
+UENUM()
+enum class ECambrianaPolygoniser : uint8
+{
+	/** The core's surface nets: one vertex in each voxel the surface crosses. */
+	SurfaceNets,
+	/** Unreal's marching cubes: one vertex on each voxel edge the surface crosses. */
+	MarchingCubes,
+};
+
 /** Settings for one build. Unset header settings fall back to the grammar's own values; unset budgets to the core's defaults. */
 struct FCambrianaBuildSettings
 {
@@ -57,6 +67,8 @@ struct FCambrianaBuildSettings
 	int32 BlobResolution = 96;
 	/** How far each bone's field reaches, as a multiple of its radius; greater than 1, at most 16. */
 	double BlobBlend = 2.0;
+	/** Never stated by grammar text. */
+	ECambrianaPolygoniser Polygoniser = ECambrianaPolygoniser::SurfaceNets;
 	ECambrianaSizeMode SizeMode = ECambrianaSizeMode::Fit;
 	double SizeValue = 200.0;
 	/** Cambriana grammar text uses SizeMode and SizeValue only when set; otherwise its own size or step, else the core's default. */
@@ -204,6 +216,7 @@ struct FCambrianaBuildReport
 	double MinThickness = 0.0;
 	int32 BlobResolution = 0;
 	double BlobBlend = 0.0;
+	ECambrianaPolygoniser Polygoniser = ECambrianaPolygoniser::SurfaceNets;
 };
 
 /** The settings grammar text states; each is unset when the text does not state it. */

@@ -23,6 +23,7 @@ struct FCambrianaOverridableSettings
 	double MinThickness = 0.0;
 	int32 BlobResolution = 0;
 	double BlobBlend = 0.0;
+	ECambrianaPolygoniser Polygoniser = ECambrianaPolygoniser::SurfaceNets;
 };
 
 /** Dynamic-mesh actor that rebuilds its mesh from a grammar whenever its inputs change. */
@@ -105,6 +106,13 @@ public:
 	/** Blobs: how far each bone's field reaches, as a multiple of its radius. Applies over .lsys text's blobblend and a grammar asset's blob blend. Without either it always applies. */
 	UPROPERTY(EditAnywhere, Category = "Cambriana", meta = (ClampMin = "1.01", ClampMax = "16"))
 	double BlobBlend = 2.0;
+
+	UPROPERTY(EditAnywhere, Category = "Cambriana")
+	bool bOverridePolygoniser = false;
+
+	/** Blobs: how the bones' field becomes triangles. Applies over a grammar asset's polygoniser; without one it always applies. */
+	UPROPERTY(EditAnywhere, Category = "Cambriana")
+	ECambrianaPolygoniser Polygoniser = ECambrianaPolygoniser::SurfaceNets;
 
 	UPROPERTY(EditAnywhere, Category = "Cambriana")
 	bool bOverrideSize = false;
